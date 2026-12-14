@@ -58,6 +58,41 @@ The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dot
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task that represents the asynchronous operation\. The task result is true if the table was created or brought up to the current column set; false only when the connection is null\. A statement\-level failure \- permissions, an object that collides with the DDL \- propagates as an [Npgsql\.NpgsqlException](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlexception 'Npgsql\.NpgsqlException') rather than returning false, so the caller reports what actually failed instead of a bare false that names nothing\.
 
+<a name='DiGi.User.PostgreSQL.Create.TableAsync_UserAccessToken(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken)'></a>
+
+## Create\.TableAsync\_UserAccessToken\(this NpgsqlConnection, int, CancellationToken\) Method
+
+Creates the personal access token table \([UserAccessToken](DiGi.User.PostgreSQL.Constants.md#DiGi.User.PostgreSQL.Constants.TableName.UserAccessToken 'DiGi\.User\.PostgreSQL\.Constants\.TableName\.UserAccessToken')\) and its indexes when they do not exist, after the users table it references\.
+
+A row holds the SHA-256 hash of a token, never the secret: the hash is unique, so a presented token is resolved by one index lookup. The owner's email references `users(email)` with `ON DELETE CASCADE`, so deleting a user deletes every token of theirs, and a token can never outlive the account it acts for. Every statement is idempotent.
+
+```csharp
+public static System.Threading.Tasks.Task<bool> TableAsync_UserAccessToken(this Npgsql.NpgsqlConnection? npgsqlConnection, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Create.TableAsync_UserAccessToken(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The open connection\.
+
+<a name='DiGi.User.PostgreSQL.Create.TableAsync_UserAccessToken(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Create.TableAsync_UserAccessToken(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statement\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+True when the table exists afterwards; false when the connection is null\.
+
 <a name='DiGi.User.PostgreSQL.Create.UserCredential(string,string)'></a>
 
 ## Create\.UserCredential\(string, string\) Method

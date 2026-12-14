@@ -22,7 +22,7 @@ namespace DiGi.User.PostgreSQL.Classes
     /// <para>The natural key of a user is its unique email. Writes are upserts against that key, so storing
     /// a user read back from the database replaces its own row rather than creating a duplicate.</para>
     /// </summary>
-    public class UserPostgreSQLConverter : PostgreSQLConverter<User>, IUserPostgreSQLConverter
+    public partial class UserPostgreSQLConverter : PostgreSQLConverter<User>, IUserPostgreSQLConverter
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="UserPostgreSQLConverter"/> class.

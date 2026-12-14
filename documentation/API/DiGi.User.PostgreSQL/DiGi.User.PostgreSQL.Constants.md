@@ -110,3 +110,16 @@ public const string User = "users";
 
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.User.PostgreSQL.Constants.TableName.UserAccessToken'></a>
+
+## TableName\.UserAccessToken Field
+
+The name of the personal access token table\. One row is one token of a user: its SHA\-256 hash, never the secret, with its name, scope, expiry and revocation \([DiGi\.User\.Classes\.UserAccessToken](https://learn.microsoft.com/en-us/dotnet/api/digi.user.classes.useraccesstoken 'DiGi\.User\.Classes\.UserAccessToken')\)\.
+
+```csharp
+public const string UserAccessToken = "user_access_tokens";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
