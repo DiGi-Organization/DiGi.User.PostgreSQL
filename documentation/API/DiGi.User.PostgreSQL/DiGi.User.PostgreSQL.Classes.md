@@ -926,6 +926,109 @@ The cancellation token\.
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 True if the credential was stored against an existing user; otherwise, false\.
 
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserNamesAsync(Npgsql.NpgsqlConnection,string,string,string,int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.SetUserNamesAsync\(NpgsqlConnection, string, string, string, int, CancellationToken\) Method
+
+Asynchronously changes the first and last name of an existing user, leaving every other column as it is\.
+
+Only the two name columns and the matching properties of the stored `object` document are written, in
+            one statement: the level and the credential are never read back and rewritten, so a concurrent change to them
+            cannot be undone by a name change (which [InsertAsync\(NpgsqlConnection, IEnumerable&lt;User&gt;, int, int, CancellationToken\)](DiGi.User.PostgreSQL.Classes.md#DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.InsertAsync(Npgsql.NpgsqlConnection,System.Collections.Generic.IEnumerable_DiGi.User.Classes.User_,int,int,System.Threading.CancellationToken) 'DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter\.InsertAsync\(Npgsql\.NpgsqlConnection, System\.Collections\.Generic\.IEnumerable\<DiGi\.User\.Classes\.User\>, int, int, System\.Threading\.CancellationToken\)') would risk).
+            A null name clears it. The values are stored as given; trimming and length limits are the caller's.
+
+Like [SetUserCredentialAsync\(NpgsqlConnection, UserCredential, int, CancellationToken\)](DiGi.User.PostgreSQL.Classes.md#DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserCredentialAsync(Npgsql.NpgsqlConnection,DiGi.User.Classes.UserCredential,int,System.Threading.CancellationToken) 'DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter\.SetUserCredentialAsync\(Npgsql\.NpgsqlConnection, DiGi\.User\.Classes\.UserCredential, int, System\.Threading\.CancellationToken\)'), the user must already exist.
+
+```csharp
+public static System.Threading.Tasks.Task<bool> SetUserNamesAsync(Npgsql.NpgsqlConnection? npgsqlConnection, string? email, string? firstName, string? lastName, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserNamesAsync(Npgsql.NpgsqlConnection,string,string,string,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The active [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserNamesAsync(Npgsql.NpgsqlConnection,string,string,string,int,System.Threading.CancellationToken).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The email of the user to change\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserNamesAsync(Npgsql.NpgsqlConnection,string,string,string,int,System.Threading.CancellationToken).firstName'></a>
+
+`firstName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The new first name, or null to clear it\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserNamesAsync(Npgsql.NpgsqlConnection,string,string,string,int,System.Threading.CancellationToken).lastName'></a>
+
+`lastName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The new last name, or null to clear it\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserNamesAsync(Npgsql.NpgsqlConnection,string,string,string,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of the command\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserNamesAsync(Npgsql.NpgsqlConnection,string,string,string,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The cancellation token\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+True if an existing user was changed; otherwise, false\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserNamesAsync(string,string,string,int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.SetUserNamesAsync\(string, string, string, int, CancellationToken\) Method
+
+Asynchronously changes the first and last name of an existing user, managing the connection\.
+
+```csharp
+public System.Threading.Tasks.Task<bool> SetUserNamesAsync(string? email, string? firstName, string? lastName, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserNamesAsync(string,string,string,int,System.Threading.CancellationToken).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The email of the user to change\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserNamesAsync(string,string,string,int,System.Threading.CancellationToken).firstName'></a>
+
+`firstName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The new first name, or null to clear it\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserNamesAsync(string,string,string,int,System.Threading.CancellationToken).lastName'></a>
+
+`lastName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The new last name, or null to clear it\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserNamesAsync(string,string,string,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of the command\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserNamesAsync(string,string,string,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The cancellation token\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+True if an existing user was changed; otherwise, false\.
+
 <a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverterManager'></a>
 
 ## UserPostgreSQLConverterManager Class

@@ -656,6 +656,79 @@ namespace DiGi.User.PostgreSQL.Classes
         }
 
         /// <summary>
+        /// Asynchronously changes the first and last name of an existing user, leaving every other column as it is.
+        /// <para>Only the two name columns and the matching properties of the stored <c>object</c> document are written, in
+        /// one statement: the level and the credential are never read back and rewritten, so a concurrent change to them
+        /// cannot be undone by a name change (which <see cref="InsertAsync(NpgsqlConnection?, IEnumerable{User}?, int, int, CancellationToken)"/> would risk).
+        /// A null name clears it. The values are stored as given; trimming and length limits are the caller's.</para>
+        /// <para>Like <see cref="SetUserCredentialAsync(NpgsqlConnection?, UserCredential?, int, CancellationToken)"/>, the user must already exist.</para>
+        /// </summary>
+        /// <param name="npgsqlConnection">The active <see cref="NpgsqlConnection"/>.</param>
+        /// <param name="email">The email of the user to change.</param>
+        /// <param name="firstName">The new first name, or null to clear it.</param>
+        /// <param name="lastName">The new last name, or null to clear it.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>True if an existing user was changed; otherwise, false.</returns>
+        public static async Task<bool> SetUserNamesAsync(NpgsqlConnection? npgsqlConnection, string? email, string? firstName, string? lastName, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            if (npgsqlConnection is null || string.IsNullOrWhiteSpace(email))
+            {
+                return false;
+            }
+
+            bool tableCreated = await CreateTableAsync(npgsqlConnection, commandTimeout, cancellationToken);
+            if (!tableCreated)
+            {
+                return false;
+            }
+
+            // jsonb_build_object, not jsonb_set: jsonb_set with a NULL value returns NULL and would erase the whole
+            // document when a name is cleared. A null name becomes a JSON null property instead.
+            string commandText = $@"
+                UPDATE {TableName}
+                SET first_name = @firstName,
+                    last_name = @lastName,
+                    object = COALESCE(object, '{{}}'::jsonb) || jsonb_build_object('FirstName', @firstName, 'LastName', @lastName),
+                    updated_at = now()
+                WHERE email = @email;";
+
+            await using NpgsqlCommand npgsqlCommand = new(commandText, npgsqlConnection);
+            npgsqlCommand.CommandTimeout = commandTimeout;
+            npgsqlCommand.Parameters.Add(new NpgsqlParameter("email", NpgsqlDbType.Text) { Value = email });
+            npgsqlCommand.Parameters.Add(new NpgsqlParameter("firstName", NpgsqlDbType.Text) { Value = (object?)firstName ?? DBNull.Value });
+            npgsqlCommand.Parameters.Add(new NpgsqlParameter("lastName", NpgsqlDbType.Text) { Value = (object?)lastName ?? DBNull.Value });
+
+            return await npgsqlCommand.ExecuteNonQueryAsync(cancellationToken) > 0;
+        }
+
+        /// <summary>
+        /// Asynchronously changes the first and last name of an existing user, managing the connection.
+        /// </summary>
+        /// <param name="email">The email of the user to change.</param>
+        /// <param name="firstName">The new first name, or null to clear it.</param>
+        /// <param name="lastName">The new last name, or null to clear it.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>True if an existing user was changed; otherwise, false.</returns>
+        public async Task<bool> SetUserNamesAsync(string? email, string? firstName, string? lastName, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                return false;
+            }
+
+            await using NpgsqlConnection? npgsqlConnection = DiGi.PostgreSQL.Create.NpgsqlConnection(ConnectionData);
+            if (npgsqlConnection is null)
+            {
+                return false;
+            }
+
+            await npgsqlConnection.OpenAsync(cancellationToken);
+            return await SetUserNamesAsync(npgsqlConnection, email, firstName, lastName, commandTimeout, cancellationToken);
+        }
+
+        /// <summary>
         /// Asynchronously deletes a user by their unique email.
         /// </summary>
         /// <param name="npgsqlConnection">The active <see cref="NpgsqlConnection"/>.</param>
