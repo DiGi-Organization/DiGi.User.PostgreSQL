@@ -18,6 +18,8 @@ namespace DiGi.User.PostgreSQL
         /// table predates the credential and level columns: <c>CREATE TABLE IF NOT EXISTS</c> alone does nothing to a table
         /// that already exists. A database is migrated only by a path that calls this method, which the converter's write
         /// operations do; a read against an unmigrated database fails with <c>42703 column does not exist</c>.</para>
+        /// <para><c>assistant_access</c> (<see cref="DiGi.User.Enums.AssistantAccess"/>) is Off for every account. Only when the column
+        /// is added to an existing table do its owner-level accounts start with every model, so an owner who switches it off later stays off.</para>
         /// </summary>
         /// <param name="npgsqlConnection">The <see cref="NpgsqlConnection"/> instance used to execute the command.</param>
         /// <param name="commandTimeout">The timeout in seconds for the execution of the command.</param>
@@ -42,6 +44,7 @@ namespace DiGi.User.PostgreSQL
                     password_hash TEXT,
                     password_salt TEXT,
                     password_iterations INTEGER,
+                    assistant_access SMALLINT NOT NULL DEFAULT {(int)User.Enums.AssistantAccess.Off},
                     object JSONB,
                     created_at timestamptz DEFAULT now(),
                     updated_at timestamptz DEFAULT now()
@@ -53,6 +56,15 @@ namespace DiGi.User.PostgreSQL
                 ALTER TABLE {Constants.TableName.User} ADD COLUMN IF NOT EXISTS password_hash TEXT;
                 ALTER TABLE {Constants.TableName.User} ADD COLUMN IF NOT EXISTS password_salt TEXT;
                 ALTER TABLE {Constants.TableName.User} ADD COLUMN IF NOT EXISTS password_iterations INTEGER;
+
+                -- Once only, when the column is added: the owner keeps every model.
+                DO $$
+                BEGIN
+                    IF NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = '{Constants.TableName.User}'::regclass AND attname = 'assistant_access' AND NOT attisdropped) THEN
+                        ALTER TABLE {Constants.TableName.User} ADD COLUMN IF NOT EXISTS assistant_access SMALLINT NOT NULL DEFAULT {(int)User.Enums.AssistantAccess.Off};
+                        UPDATE {Constants.TableName.User} SET assistant_access = {(int)User.Enums.AssistantAccess.AllModels} WHERE level >= {(int)User.Enums.UserLevel.Owner};
+                    END IF;
+                END $$;
 
                 -- email already carries a UNIQUE index from the constraint, so it needs no second one.
                 CREATE INDEX IF NOT EXISTS idx_{Constants.TableName.User}_last_name

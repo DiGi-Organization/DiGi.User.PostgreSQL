@@ -29,6 +29,32 @@ public const string PostgreSQL_Main = "User_PostgreSQL_Main.conf";
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.User.PostgreSQL.Constants.IndexName'></a>
+
+## IndexName Class
+
+Provides the names of the indexes the code recognises in a database error\.
+
+```csharp
+public static class IndexName
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → IndexName
+### Fields
+
+<a name='DiGi.User.PostgreSQL.Constants.IndexName.UserModel_Name'></a>
+
+## IndexName\.UserModel\_Name Field
+
+The unique index over the account and the name of a connected AI model\.
+
+```csharp
+public const string UserModel_Name = "idx_user_model_name";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.User.PostgreSQL.Constants.Password'></a>
 
 ## Password Class
@@ -119,6 +145,19 @@ The name of the personal access token table\. One row is one token of a user: it
 
 ```csharp
 public const string UserAccessToken = "user_access_tokens";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.User.PostgreSQL.Constants.TableName.UserModel'></a>
+
+## TableName\.UserModel Field
+
+The name of the table of the AI models connected by users\. One row is one connection of a user, with its key only in encrypted form \([DiGi\.User\.Classes\.UserModel](https://learn.microsoft.com/en-us/dotnet/api/digi.user.classes.usermodel 'DiGi\.User\.Classes\.UserModel')\)\.
+
+```csharp
+public const string UserModel = "user_model";
 ```
 
 #### Field Value

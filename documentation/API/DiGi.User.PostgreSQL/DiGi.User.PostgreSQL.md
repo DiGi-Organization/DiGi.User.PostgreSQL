@@ -31,6 +31,9 @@ The `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` statements are the migration for 
             that already exists. A database is migrated only by a path that calls this method, which the converter's write
             operations do; a read against an unmigrated database fails with `42703 column does not exist`.
 
+`assistant_access` ([DiGi\.User\.Enums\.AssistantAccess](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantaccess 'DiGi\.User\.Enums\.AssistantAccess')) is Off for every account. Only when the column
+            is added to an existing table do its owner-level accounts start with every model, so an owner who switches it off later stays off.
+
 ```csharp
 public static System.Threading.Tasks.Task<bool> TableAsync_User(this Npgsql.NpgsqlConnection? npgsqlConnection, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
 ```
@@ -84,6 +87,41 @@ The open connection\.
 The timeout in seconds for each command\. A value of 0 disables the timeout\.
 
 <a name='DiGi.User.PostgreSQL.Create.TableAsync_UserAccessToken(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statement\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+True when the table exists afterwards; false when the connection is null\.
+
+<a name='DiGi.User.PostgreSQL.Create.TableAsync_UserModel(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken)'></a>
+
+## Create\.TableAsync\_UserModel\(this NpgsqlConnection, int, CancellationToken\) Method
+
+Creates the table of the AI models connected by users \([UserModel](DiGi.User.PostgreSQL.Constants.md#DiGi.User.PostgreSQL.Constants.TableName.UserModel 'DiGi\.User\.PostgreSQL\.Constants\.TableName\.UserModel')\) and its indexes when they do not exist, after the users table it references\.
+
+A row of a cloud service holds the user's key only in encrypted form; the secret that opens it is on the web server. The check constraint keeps the two kinds apart: a cloud service has a provider and a key and no machine, a model on the user's own computer has a machine and no key. A name is unique within an account without regard to case, and an account has at most one default. Deleting the user deletes the rows. Every statement is idempotent.
+
+```csharp
+public static System.Threading.Tasks.Task<bool> TableAsync_UserModel(this Npgsql.NpgsqlConnection? npgsqlConnection, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Create.TableAsync_UserModel(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The open connection\.
+
+<a name='DiGi.User.PostgreSQL.Create.TableAsync_UserModel(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Create.TableAsync_UserModel(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken).cancellationToken'></a>
 
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 

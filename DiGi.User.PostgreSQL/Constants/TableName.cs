@@ -14,5 +14,10 @@ namespace DiGi.User.PostgreSQL.Constants
         /// The name of the personal access token table. One row is one token of a user: its SHA-256 hash, never the secret, with its name, scope, expiry and revocation (<see cref="DiGi.User.Classes.UserAccessToken"/>).
         /// </summary>
         public const string UserAccessToken = "user_access_tokens";
+
+        /// <summary>
+        /// The name of the table of the AI models connected by users. One row is one connection of a user, with its key only in encrypted form (<see cref="DiGi.User.Classes.UserModel"/>).
+        /// </summary>
+        public const string UserModel = "user_model";
     }
 }
