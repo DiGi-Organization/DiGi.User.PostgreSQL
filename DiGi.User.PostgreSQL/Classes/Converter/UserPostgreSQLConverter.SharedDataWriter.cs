@@ -51,6 +51,7 @@ namespace DiGi.User.PostgreSQL.Classes
         /// <summary>
         /// Asynchronously reads whether an account may write shared data, automatically managing the connection.
         /// <para>A database that cannot be reached answers false rather than throwing, so a broken connection is never mistaken for a yes.</para>
+        /// <para>This is the in-process read an in-process caller uses for the same value - the <c>user/shareddatawriter</c> route and the direct GIS write routes - so no second, more permissive reading of it is written beside this one.</para>
         /// </summary>
         /// <param name="email">The email of the account.</param>
         /// <param name="commandTimeout">The timeout in seconds for each command. A value of 0 disables the timeout.</param>

@@ -609,6 +609,8 @@ Asynchronously reads whether an account may write shared data, automatically man
 
 A database that cannot be reached answers false rather than throwing, so a broken connection is never mistaken for a yes.
 
+This is the in-process read an in-process caller uses for the same value - the `user/shareddatawriter` route and the direct GIS write routes - so no second, more permissive reading of it is written beside this one.
+
 ```csharp
 public System.Threading.Tasks.Task<bool> GetSharedDataWriterAsync(string? email, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
 ```
