@@ -1,5 +1,6 @@
 using Npgsql;
 using NpgsqlTypes;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -154,6 +155,64 @@ namespace DiGi.User.PostgreSQL.Classes
                 // exist, a refused socket for a server that is down. The read still answers false.
                 return false;
             }
+        }
+
+        /// <summary>
+        /// Asynchronously reads which accounts may write shared data, one row per account of the users table, ordered by email.
+        /// <para>Reads the stored value and never a default: an account with no row is simply absent from the listing, and a value stored as null reads as false.</para>
+        /// <para>Deliberately not the fail-closed answer of the single-account read: a listing has no account to fall back on, so a swallowed database error would report every account as off without a single value having been read. The error reaches the caller, which applies the rule of the feature - a listing that did not succeed means no account may write.</para>
+        /// </summary>
+        /// <param name="npgsqlConnection">The open connection; its users table has to be migrated (<see cref="CreateTableAsync(int, CancellationToken)"/>).</param>
+        /// <param name="commandTimeout">The timeout in seconds for each command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The token that cancels the statement.</param>
+        /// <returns>The emails with whether each may write shared data, ordered by email; or null when the connection is null.</returns>
+        public static async Task<List<KeyValuePair<string, bool>>?> GetSharedDataWritersAsync(NpgsqlConnection? npgsqlConnection, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            if (npgsqlConnection is null)
+            {
+                return null;
+            }
+
+            string commandText = $@"
+                SELECT email, shared_data_writer
+                FROM {Constants.TableName.User}
+                ORDER BY email;";
+
+            // No catch around the statement: a listing that cannot be read has no value to answer, and the caller
+            // has to know that the values were not read rather than be handed a plausible default.
+            await using NpgsqlCommand npgsqlCommand = new(commandText, npgsqlConnection);
+            npgsqlCommand.CommandTimeout = commandTimeout;
+
+            List<KeyValuePair<string, bool>> result = [];
+            await using NpgsqlDataReader npgsqlDataReader = await npgsqlCommand.ExecuteReaderAsync(cancellationToken);
+            while (await npgsqlDataReader.ReadAsync(cancellationToken))
+            {
+                // The column is NOT NULL, but a table from before that guarantee may still hold null: reading it
+                // as false keeps the listing to stored values only.
+                result.Add(new KeyValuePair<string, bool>(npgsqlDataReader.GetString(0), !npgsqlDataReader.IsDBNull(1) && npgsqlDataReader.GetBoolean(1)));
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Asynchronously reads which accounts may write shared data, automatically managing the connection.
+        /// <para>Answers null when there is no connection data, so a caller's guard can decline to proceed the way it does for the assistant access listing.</para>
+        /// <para>A database error - a missing column, a missing table, a database that does not exist, a refused connection - is not caught here: it reaches the caller to be logged, and the caller applies the fail-closed rule of the feature. See the connection-taking form for why this read answers no value on failure.</para>
+        /// </summary>
+        /// <param name="commandTimeout">The timeout in seconds for each command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The token that cancels the statement.</param>
+        /// <returns>The emails with whether each may write shared data, ordered by email; or null when there is no connection data.</returns>
+        public async Task<List<KeyValuePair<string, bool>>?> GetSharedDataWritersAsync(int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            await using NpgsqlConnection? npgsqlConnection = DiGi.PostgreSQL.Create.NpgsqlConnection(ConnectionData);
+            if (npgsqlConnection is null)
+            {
+                return null;
+            }
+
+            await npgsqlConnection.OpenAsync(cancellationToken);
+            return await GetSharedDataWritersAsync(npgsqlConnection, commandTimeout, cancellationToken);
         }
 
         /// <summary>

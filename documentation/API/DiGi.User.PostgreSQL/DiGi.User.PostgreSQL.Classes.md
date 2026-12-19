@@ -638,6 +638,74 @@ The token that cancels the statement\.
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 True when the account may write shared data; otherwise, false\.
 
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetSharedDataWritersAsync(int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.GetSharedDataWritersAsync\(int, CancellationToken\) Method
+
+Asynchronously reads which accounts may write shared data, automatically managing the connection\.
+
+Answers null when there is no connection data, so a caller's guard can decline to proceed the way it does for the assistant access listing.
+
+A database error - a missing column, a missing table, a database that does not exist, a refused connection - is not caught here: it reaches the caller to be logged, and the caller applies the fail-closed rule of the feature. See the connection-taking form for why this read answers no value on failure.
+
+```csharp
+public System.Threading.Tasks.Task<System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string,bool>>?> GetSharedDataWritersAsync(int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetSharedDataWritersAsync(int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetSharedDataWritersAsync(int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statement\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Collections\.Generic\.KeyValuePair&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.keyvaluepair-2 'System\.Collections\.Generic\.KeyValuePair\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.keyvaluepair-2 'System\.Collections\.Generic\.KeyValuePair\`2')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.keyvaluepair-2 'System\.Collections\.Generic\.KeyValuePair\`2')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The emails with whether each may write shared data, ordered by email; or null when there is no connection data\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetSharedDataWritersAsync(Npgsql.NpgsqlConnection,int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.GetSharedDataWritersAsync\(NpgsqlConnection, int, CancellationToken\) Method
+
+Asynchronously reads which accounts may write shared data, one row per account of the users table, ordered by email\.
+
+Reads the stored value and never a default: an account with no row is simply absent from the listing, and a value stored as null reads as false.
+
+Deliberately not the fail-closed answer of the single-account read: a listing has no account to fall back on, so a swallowed database error would report every account as off without a single value having been read. The error reaches the caller, which applies the rule of the feature - a listing that did not succeed means no account may write.
+
+```csharp
+public static System.Threading.Tasks.Task<System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string,bool>>?> GetSharedDataWritersAsync(Npgsql.NpgsqlConnection? npgsqlConnection, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetSharedDataWritersAsync(Npgsql.NpgsqlConnection,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The open connection; its users table has to be migrated \([CreateTableAsync\(int, CancellationToken\)](DiGi.User.PostgreSQL.Classes.md#DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.CreateTableAsync(int,System.Threading.CancellationToken) 'DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter\.CreateTableAsync\(int, System\.Threading\.CancellationToken\)')\)\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetSharedDataWritersAsync(Npgsql.NpgsqlConnection,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetSharedDataWritersAsync(Npgsql.NpgsqlConnection,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statement\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Collections\.Generic\.KeyValuePair&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.keyvaluepair-2 'System\.Collections\.Generic\.KeyValuePair\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.keyvaluepair-2 'System\.Collections\.Generic\.KeyValuePair\`2')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.keyvaluepair-2 'System\.Collections\.Generic\.KeyValuePair\`2')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The emails with whether each may write shared data, ordered by email; or null when the connection is null\.
+
 <a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetUserAccessTokenEmailAsync(Npgsql.NpgsqlConnection,string,string,int,System.Threading.CancellationToken)'></a>
 
 ## UserPostgreSQLConverter\.GetUserAccessTokenEmailAsync\(NpgsqlConnection, string, string, int, CancellationToken\) Method
