@@ -20,6 +20,8 @@ namespace DiGi.User.PostgreSQL
         /// operations do; a read against an unmigrated database fails with <c>42703 column does not exist</c>.</para>
         /// <para><c>assistant_access</c> (<see cref="DiGi.User.Enums.AssistantAccess"/>) is Off for every account. Only when the column
         /// is added to an existing table do its owner-level accounts start with every model, so an owner who switches it off later stays off.</para>
+        /// <para><c>shared_data_writer</c> (<c>boolean NOT NULL DEFAULT false</c>) is off for every account. Only when the column
+        /// is added to an existing table do its owner-level accounts start on, so an owner the operator switches off later stays off.</para>
         /// </summary>
         /// <param name="npgsqlConnection">The <see cref="NpgsqlConnection"/> instance used to execute the command.</param>
         /// <param name="commandTimeout">The timeout in seconds for the execution of the command.</param>
@@ -45,6 +47,7 @@ namespace DiGi.User.PostgreSQL
                     password_salt TEXT,
                     password_iterations INTEGER,
                     assistant_access SMALLINT NOT NULL DEFAULT {(int)User.Enums.AssistantAccess.Off},
+                    shared_data_writer BOOLEAN NOT NULL DEFAULT false,
                     object JSONB,
                     created_at timestamptz DEFAULT now(),
                     updated_at timestamptz DEFAULT now()
@@ -63,6 +66,15 @@ namespace DiGi.User.PostgreSQL
                     IF NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = '{Constants.TableName.User}'::regclass AND attname = 'assistant_access' AND NOT attisdropped) THEN
                         ALTER TABLE {Constants.TableName.User} ADD COLUMN IF NOT EXISTS assistant_access SMALLINT NOT NULL DEFAULT {(int)User.Enums.AssistantAccess.Off};
                         UPDATE {Constants.TableName.User} SET assistant_access = {(int)User.Enums.AssistantAccess.AllModels} WHERE level >= {(int)User.Enums.UserLevel.Owner};
+                    END IF;
+                END $$;
+
+                -- Once only, when the column is added: the owner's accounts may write shared data.
+                DO $$
+                BEGIN
+                    IF NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = '{Constants.TableName.User}'::regclass AND attname = 'shared_data_writer' AND NOT attisdropped) THEN
+                        ALTER TABLE {Constants.TableName.User} ADD COLUMN IF NOT EXISTS shared_data_writer BOOLEAN NOT NULL DEFAULT false;
+                        UPDATE {Constants.TableName.User} SET shared_data_writer = true WHERE level >= {(int)User.Enums.UserLevel.Owner};
                     END IF;
                 END $$;
 

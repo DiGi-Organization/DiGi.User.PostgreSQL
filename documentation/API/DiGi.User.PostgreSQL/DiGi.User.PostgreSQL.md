@@ -34,6 +34,9 @@ The `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` statements are the migration for 
 `assistant_access` ([DiGi\.User\.Enums\.AssistantAccess](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantaccess 'DiGi\.User\.Enums\.AssistantAccess')) is Off for every account. Only when the column
             is added to an existing table do its owner-level accounts start with every model, so an owner who switches it off later stays off.
 
+`shared_data_writer` (`boolean NOT NULL DEFAULT false`) is off for every account. Only when the column
+            is added to an existing table do its owner-level accounts start on, so an owner the operator switches off later stays off.
+
 ```csharp
 public static System.Threading.Tasks.Task<bool> TableAsync_User(this Npgsql.NpgsqlConnection? npgsqlConnection, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
 ```

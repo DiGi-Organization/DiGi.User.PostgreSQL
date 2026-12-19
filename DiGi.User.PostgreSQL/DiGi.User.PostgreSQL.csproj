@@ -38,6 +38,13 @@
     <Reference Include="DiGi.PostgreSQL">
       <HintPath>..\..\DiGi.PostgreSQL\bin\DiGi.PostgreSQL.dll</HintPath>
     </Reference>
+    <!-- DiGi.Serilog is reached by HintPath: every shared-data-writer change is logged through
+         Serilog.Modify.Log (AI Guidelines, Coding - General.md §1.21), and a HintPath reference
+         carries neither its own dependencies nor their NuGet packages onward, so the hosts that
+         reach the write declare Serilog and Serilog.Sinks.File themselves. -->
+    <Reference Include="DiGi.Serilog">
+      <HintPath>..\..\DiGi.Serilog\bin\DiGi.Serilog.dll</HintPath>
+    </Reference>
     <Reference Include="DiGi.User">
       <HintPath>..\..\DiGi.User\bin\DiGi.User.dll</HintPath>
     </Reference>
