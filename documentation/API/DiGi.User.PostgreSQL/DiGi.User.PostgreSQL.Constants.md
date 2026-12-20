@@ -3,6 +3,35 @@
 ## DiGi\.User\.PostgreSQL\.Constants Namespace
 ### Classes
 
+<a name='DiGi.User.PostgreSQL.Constants.AssistantUsage'></a>
+
+## AssistantUsage Class
+
+Provides the fixed numbers of the assistant usage table\.
+
+```csharp
+public static class AssistantUsage
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → AssistantUsage
+### Fields
+
+<a name='DiGi.User.PostgreSQL.Constants.AssistantUsage.RetentionDays'></a>
+
+## AssistantUsage\.RetentionDays Field
+
+The number of days a usage row is kept\. Older rows are removed by
+[DeleteOldAssistantUsageAsync\(NpgsqlConnection, int, CancellationToken\)](DiGi.User.PostgreSQL.Classes.md#DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.DeleteOldAssistantUsageAsync(Npgsql.NpgsqlConnection,int,System.Threading.CancellationToken) 'DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter\.DeleteOldAssistantUsageAsync\(Npgsql\.NpgsqlConnection, int, System\.Threading\.CancellationToken\)'),
+which every add runs, so the table stays bounded without a scheduled sweep\. The number is agreed in the
+documentation \(D116\) and is not a setting\.
+
+```csharp
+public const int RetentionDays = 90;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
 <a name='DiGi.User.PostgreSQL.Constants.FileName'></a>
 
 ## FileName Class
@@ -168,6 +197,32 @@ public static class TableName
 
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → TableName
 ### Fields
+
+<a name='DiGi.User.PostgreSQL.Constants.TableName.AssistantSetting'></a>
+
+## TableName\.AssistantSetting Field
+
+The name of the assistant setting table\. One row is one value of one assistant setting key, at one level: for everybody, the operator's value for one account, or the account's own value \([DiGi\.User\.Classes\.AssistantSettingResult](https://learn.microsoft.com/en-us/dotnet/api/digi.user.classes.assistantsettingresult 'DiGi\.User\.Classes\.AssistantSettingResult')\)\. No row means no value at that level\.
+
+```csharp
+public const string AssistantSetting = "assistant_setting";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.User.PostgreSQL.Constants.TableName.AssistantUsage'></a>
+
+## TableName\.AssistantUsage Field
+
+The name of the assistant usage table\. One row is one account's assistant usage of one kind of model on one day, in UTC \([DiGi\.User\.Classes\.AssistantUsage](https://learn.microsoft.com/en-us/dotnet/api/digi.user.classes.assistantusage 'DiGi\.User\.Classes\.AssistantUsage')\); own models and the operator's models are counted in separate rows\.
+
+```csharp
+public const string AssistantUsage = "assistant_usage";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 <a name='DiGi.User.PostgreSQL.Constants.TableName.User'></a>
 

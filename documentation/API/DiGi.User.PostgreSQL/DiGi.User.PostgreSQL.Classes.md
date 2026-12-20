@@ -54,6 +54,118 @@ public static string TableName { get; }
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 ### Methods
 
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.AddAssistantUsageAsync(Npgsql.NpgsqlConnection,string,bool,int,long,int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.AddAssistantUsageAsync\(NpgsqlConnection, string, bool, int, long, int, CancellationToken\) Method
+
+Asynchronously adds messages and tokens to an account's assistant usage of today and answers with the totals of that day, in one statement: the day's row is inserted when it is missing, with the added numbers as the totals, and added to when it exists\. A missing row counts as 0\.
+
+Own models and the operator's models are counted in separate rows ([ownModel](DiGi.User.PostgreSQL.Classes.md#DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.AddAssistantUsageAsync(Npgsql.NpgsqlConnection,string,bool,int,long,int,System.Threading.CancellationToken).ownModel 'DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter\.AddAssistantUsageAsync\(Npgsql\.NpgsqlConnection, string, bool, int, long, int, System\.Threading\.CancellationToken\)\.ownModel')), so a limit on one kind is not spent by the other. The day is today in UTC. A negative number is refused, so nobody can win room with it.
+
+After a successful add, rows older than [RetentionDays](DiGi.User.PostgreSQL.Constants.md#DiGi.User.PostgreSQL.Constants.AssistantUsage.RetentionDays 'DiGi\.User\.PostgreSQL\.Constants\.AssistantUsage\.RetentionDays') days are removed, so the table stays bounded without a scheduled sweep. Two adds at the same moment are both counted: the insert-or-add takes the row lock of the day and adds the second one on top of the first.
+
+```csharp
+public static System.Threading.Tasks.Task<DiGi.User.Classes.AssistantUsage?> AddAssistantUsageAsync(Npgsql.NpgsqlConnection? npgsqlConnection, string? email, bool ownModel, int messages, long tokens, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.AddAssistantUsageAsync(Npgsql.NpgsqlConnection,string,bool,int,long,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The open connection\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.AddAssistantUsageAsync(Npgsql.NpgsqlConnection,string,bool,int,long,int,System.Threading.CancellationToken).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The email of the account\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.AddAssistantUsageAsync(Npgsql.NpgsqlConnection,string,bool,int,long,int,System.Threading.CancellationToken).ownModel'></a>
+
+`ownModel` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+True for a model the user connected and pays for; false for the operator's models\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.AddAssistantUsageAsync(Npgsql.NpgsqlConnection,string,bool,int,long,int,System.Threading.CancellationToken).messages'></a>
+
+`messages` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The messages to add; negative numbers are refused\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.AddAssistantUsageAsync(Npgsql.NpgsqlConnection,string,bool,int,long,int,System.Threading.CancellationToken).tokens'></a>
+
+`tokens` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The tokens to add; negative numbers are refused\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.AddAssistantUsageAsync(Npgsql.NpgsqlConnection,string,bool,int,long,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.AddAssistantUsageAsync(Npgsql.NpgsqlConnection,string,bool,int,long,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statements\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.User\.Classes\.AssistantUsage](https://learn.microsoft.com/en-us/dotnet/api/digi.user.classes.assistantusage 'DiGi\.User\.Classes\.AssistantUsage')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The totals of today for that kind of model, or null when nothing was added: an argument was missing, a number was negative, or the account does not exist\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.AddAssistantUsageAsync(string,bool,int,long,int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.AddAssistantUsageAsync\(string, bool, int, long, int, CancellationToken\) Method
+
+Asynchronously adds messages and tokens to the account's assistant usage of today and answers with the totals of that day, automatically managing the connection\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.User.Classes.AssistantUsage?> AddAssistantUsageAsync(string? email, bool ownModel, int messages, long tokens, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.AddAssistantUsageAsync(string,bool,int,long,int,System.Threading.CancellationToken).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The email of the account\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.AddAssistantUsageAsync(string,bool,int,long,int,System.Threading.CancellationToken).ownModel'></a>
+
+`ownModel` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+True for a model the user connected and pays for; false for the operator's models\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.AddAssistantUsageAsync(string,bool,int,long,int,System.Threading.CancellationToken).messages'></a>
+
+`messages` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The messages to add; negative numbers are refused\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.AddAssistantUsageAsync(string,bool,int,long,int,System.Threading.CancellationToken).tokens'></a>
+
+`tokens` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The tokens to add; negative numbers are refused\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.AddAssistantUsageAsync(string,bool,int,long,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.AddAssistantUsageAsync(string,bool,int,long,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statements\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.User\.Classes\.AssistantUsage](https://learn.microsoft.com/en-us/dotnet/api/digi.user.classes.assistantusage 'DiGi\.User\.Classes\.AssistantUsage')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The totals of today for that kind of model, or null when nothing was added\.
+
 <a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ChangePasswordAsync(DiGi.User.Classes.UserCredential,bool,int,System.Threading.CancellationToken)'></a>
 
 ## UserPostgreSQLConverter\.ChangePasswordAsync\(UserCredential, bool, int, CancellationToken\) Method
@@ -296,6 +408,68 @@ The cancellation token\.
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 True if the table was created successfully; otherwise, false\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.DeleteOldAssistantUsageAsync(int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.DeleteOldAssistantUsageAsync\(int, CancellationToken\) Method
+
+Asynchronously removes the assistant usage rows that are older than [RetentionDays](DiGi.User.PostgreSQL.Constants.md#DiGi.User.PostgreSQL.Constants.AssistantUsage.RetentionDays 'DiGi\.User\.PostgreSQL\.Constants\.AssistantUsage\.RetentionDays') days, automatically managing the connection\.
+
+```csharp
+public System.Threading.Tasks.Task<int> DeleteOldAssistantUsageAsync(int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.DeleteOldAssistantUsageAsync(int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.DeleteOldAssistantUsageAsync(int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statement\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The number of rows removed, or \-1 when no connection could be established\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.DeleteOldAssistantUsageAsync(Npgsql.NpgsqlConnection,int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.DeleteOldAssistantUsageAsync\(NpgsqlConnection, int, CancellationToken\) Method
+
+Asynchronously removes the assistant usage rows that are older than [RetentionDays](DiGi.User.PostgreSQL.Constants.md#DiGi.User.PostgreSQL.Constants.AssistantUsage.RetentionDays 'DiGi\.User\.PostgreSQL\.Constants\.AssistantUsage\.RetentionDays') days\. Every add runs this, so the table stays bounded without a scheduled sweep; a sweep of its own may run it too\.
+
+Rows of the last 90 days are kept, so the counts of a limit that looks back over the day and the hour stay complete. A table that does not exist yet is nothing to sweep and answers 0.
+
+```csharp
+public static System.Threading.Tasks.Task<int> DeleteOldAssistantUsageAsync(Npgsql.NpgsqlConnection? npgsqlConnection, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.DeleteOldAssistantUsageAsync(Npgsql.NpgsqlConnection,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The open connection\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.DeleteOldAssistantUsageAsync(Npgsql.NpgsqlConnection,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.DeleteOldAssistantUsageAsync(Npgsql.NpgsqlConnection,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statement\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The number of rows removed, or \-1 when the connection is null\.
 
 <a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.DeleteUserByEmailAsync(Npgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken)'></a>
 
@@ -586,6 +760,168 @@ The token that cancels the statement\.
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Collections\.Generic\.KeyValuePair&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.keyvaluepair-2 'System\.Collections\.Generic\.KeyValuePair\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.keyvaluepair-2 'System\.Collections\.Generic\.KeyValuePair\`2')[DiGi\.User\.Enums\.AssistantAccess](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantaccess 'DiGi\.User\.Enums\.AssistantAccess')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.keyvaluepair-2 'System\.Collections\.Generic\.KeyValuePair\`2')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The emails with their access, or null when the connection is null\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetAssistantSettingsAsync(Npgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.GetAssistantSettingsAsync\(NpgsqlConnection, string, int, CancellationToken\) Method
+
+Asynchronously gives the effective value of every assistant setting key for one account, and where it comes from \(24 §1\): the operator's value for this account, else the one for everybody, else the default \- then the stricter of that and the account's own value\. The account's own value is kept as typed and counts only when it is strictly the stricter one, so it counts again when a raised limit passes it\.
+
+Every key of the list in code answers, with its range beside the value, so a caller can show the limit, its range and the value the user typed without a second read. No row at a level means no value at that level; a stored value outside its range counts as the nearest end of the range and is logged at Error; a row whose value is NULL and a source nobody knows count as no value; a row of a key the list does not know is ignored.
+
+A table that does not exist yet reads as no rows at all, because no row means no value at any level. A table that exists but cannot be read is an error to the caller and never a default: a limit that cannot be read must refuse the next message rather than open it (24 §7 rule 9). An account that does not exist reads the defaults, because it has no rows at any level.
+
+```csharp
+public static System.Threading.Tasks.Task<System.Collections.Generic.List<DiGi.User.Classes.AssistantSettingResult>?> GetAssistantSettingsAsync(Npgsql.NpgsqlConnection? npgsqlConnection, string? email, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetAssistantSettingsAsync(Npgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The open connection\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetAssistantSettingsAsync(Npgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The email of the account\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetAssistantSettingsAsync(Npgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetAssistantSettingsAsync(Npgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statement\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[DiGi\.User\.Classes\.AssistantSettingResult](https://learn.microsoft.com/en-us/dotnet/api/digi.user.classes.assistantsettingresult 'DiGi\.User\.Classes\.AssistantSettingResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+One result per key of the list in code, or null when an argument was missing\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetAssistantSettingsAsync(string,int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.GetAssistantSettingsAsync\(string, int, CancellationToken\) Method
+
+Asynchronously gives the effective value of every assistant setting key for one account, automatically managing the connection\.
+
+```csharp
+public System.Threading.Tasks.Task<System.Collections.Generic.List<DiGi.User.Classes.AssistantSettingResult>?> GetAssistantSettingsAsync(string? email, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetAssistantSettingsAsync(string,int,System.Threading.CancellationToken).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The email of the account\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetAssistantSettingsAsync(string,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetAssistantSettingsAsync(string,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statement\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[DiGi\.User\.Classes\.AssistantSettingResult](https://learn.microsoft.com/en-us/dotnet/api/digi.user.classes.assistantsettingresult 'DiGi\.User\.Classes\.AssistantSettingResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+One result per key of the list in code, or null when an argument was missing or no connection could be established\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetAssistantUsageAsync(Npgsql.NpgsqlConnection,string,bool,int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.GetAssistantUsageAsync\(NpgsqlConnection, string, bool, int, CancellationToken\) Method
+
+Asynchronously reads the account's assistant usage of today, for one kind of model\.
+
+A missing row counts as 0: an account that has not used the assistant today has used no messages and no tokens, and a table that does not exist yet reads as no rows at all. A table that exists but cannot be read is an error to the caller and never a zero, because a count that cannot be reached must refuse the next message rather than open the limit (24 §7 rule 9).
+
+```csharp
+public static System.Threading.Tasks.Task<DiGi.User.Classes.AssistantUsage?> GetAssistantUsageAsync(Npgsql.NpgsqlConnection? npgsqlConnection, string? email, bool ownModel, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetAssistantUsageAsync(Npgsql.NpgsqlConnection,string,bool,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The open connection\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetAssistantUsageAsync(Npgsql.NpgsqlConnection,string,bool,int,System.Threading.CancellationToken).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The email of the account\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetAssistantUsageAsync(Npgsql.NpgsqlConnection,string,bool,int,System.Threading.CancellationToken).ownModel'></a>
+
+`ownModel` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+True for a model the user connected and pays for; false for the operator's models\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetAssistantUsageAsync(Npgsql.NpgsqlConnection,string,bool,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetAssistantUsageAsync(Npgsql.NpgsqlConnection,string,bool,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statement\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.User\.Classes\.AssistantUsage](https://learn.microsoft.com/en-us/dotnet/api/digi.user.classes.assistantusage 'DiGi\.User\.Classes\.AssistantUsage')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The totals of today for that kind of model \- zero for a missing row \- or null when an argument was missing\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetAssistantUsageAsync(string,bool,int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.GetAssistantUsageAsync\(string, bool, int, CancellationToken\) Method
+
+Asynchronously reads the account's assistant usage of today, for one kind of model, automatically managing the connection\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.User.Classes.AssistantUsage?> GetAssistantUsageAsync(string? email, bool ownModel, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetAssistantUsageAsync(string,bool,int,System.Threading.CancellationToken).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The email of the account\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetAssistantUsageAsync(string,bool,int,System.Threading.CancellationToken).ownModel'></a>
+
+`ownModel` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+True for a model the user connected and pays for; false for the operator's models\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetAssistantUsageAsync(string,bool,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetAssistantUsageAsync(string,bool,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statement\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.User\.Classes\.AssistantUsage](https://learn.microsoft.com/en-us/dotnet/api/digi.user.classes.assistantusage 'DiGi\.User\.Classes\.AssistantUsage')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The totals of today for that kind of model, or null when an argument was missing or nothing could be read\.
 
 <a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetSessionsValidFromAsync(Npgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken)'></a>
 
@@ -1926,6 +2262,116 @@ The token that cancels the statements\.
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.User\.Enums\.UserModelChange](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.usermodelchange 'DiGi\.User\.Enums\.UserModelChange')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 [DiGi\.User\.Enums\.UserModelChange\.Done](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.usermodelchange.done 'DiGi\.User\.Enums\.UserModelChange\.Done'), or why nothing was stored\.
 
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ResetAssistantSettingAsync(Npgsql.NpgsqlConnection,string,DiGi.User.Enums.AssistantSettingSource,string,string,int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.ResetAssistantSettingAsync\(NpgsqlConnection, string, AssistantSettingSource, string, string, int, CancellationToken\) Method
+
+Asynchronously takes one level's value of one assistant setting away, by deleting its row: the level falls back to the value above it, or to the default\. Resetting a level that already has no value is done and changes nothing\.
+
+Every change is logged with the key, the source, the account id, the old value and the time (24 §7 rule 6); a reset that finds no row leaves no log line.
+
+```csharp
+public static System.Threading.Tasks.Task<DiGi.User.Enums.AssistantSettingChange> ResetAssistantSettingAsync(Npgsql.NpgsqlConnection? npgsqlConnection, string? key, DiGi.User.Enums.AssistantSettingSource source, string? email, string? reason, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ResetAssistantSettingAsync(Npgsql.NpgsqlConnection,string,DiGi.User.Enums.AssistantSettingSource,string,string,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The open connection\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ResetAssistantSettingAsync(Npgsql.NpgsqlConnection,string,DiGi.User.Enums.AssistantSettingSource,string,string,int,System.Threading.CancellationToken).key'></a>
+
+`key` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The key, from the list in code\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ResetAssistantSettingAsync(Npgsql.NpgsqlConnection,string,DiGi.User.Enums.AssistantSettingSource,string,string,int,System.Threading.CancellationToken).source'></a>
+
+`source` [DiGi\.User\.Enums\.AssistantSettingSource](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantsettingsource 'DiGi\.User\.Enums\.AssistantSettingSource')
+
+Who the value is for: [DiGi\.User\.Enums\.AssistantSettingSource\.Platform](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantsettingsource.platform 'DiGi\.User\.Enums\.AssistantSettingSource\.Platform') for everybody without an account, [DiGi\.User\.Enums\.AssistantSettingSource\.Account](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantsettingsource.account 'DiGi\.User\.Enums\.AssistantSettingSource\.Account') or [DiGi\.User\.Enums\.AssistantSettingSource\.User](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantsettingsource.user 'DiGi\.User\.Enums\.AssistantSettingSource\.User') for one account\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ResetAssistantSettingAsync(Npgsql.NpgsqlConnection,string,DiGi.User.Enums.AssistantSettingSource,string,string,int,System.Threading.CancellationToken).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The email of the account; empty only for the value for everybody\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ResetAssistantSettingAsync(Npgsql.NpgsqlConnection,string,DiGi.User.Enums.AssistantSettingSource,string,string,int,System.Threading.CancellationToken).reason'></a>
+
+`reason` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The operator's note about the change, or null; logged with the line\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ResetAssistantSettingAsync(Npgsql.NpgsqlConnection,string,DiGi.User.Enums.AssistantSettingSource,string,string,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ResetAssistantSettingAsync(Npgsql.NpgsqlConnection,string,DiGi.User.Enums.AssistantSettingSource,string,string,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statements\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.User\.Enums\.AssistantSettingChange](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantsettingchange 'DiGi\.User\.Enums\.AssistantSettingChange')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+[DiGi\.User\.Enums\.AssistantSettingChange\.Done](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantsettingchange.done 'DiGi\.User\.Enums\.AssistantSettingChange\.Done'), or why nothing was reset\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ResetAssistantSettingAsync(string,DiGi.User.Enums.AssistantSettingSource,string,string,int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.ResetAssistantSettingAsync\(string, AssistantSettingSource, string, string, int, CancellationToken\) Method
+
+Asynchronously takes one level's value of one assistant setting away, automatically managing the connection\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.User.Enums.AssistantSettingChange> ResetAssistantSettingAsync(string? key, DiGi.User.Enums.AssistantSettingSource source, string? email, string? reason, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ResetAssistantSettingAsync(string,DiGi.User.Enums.AssistantSettingSource,string,string,int,System.Threading.CancellationToken).key'></a>
+
+`key` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The key, from the list in code\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ResetAssistantSettingAsync(string,DiGi.User.Enums.AssistantSettingSource,string,string,int,System.Threading.CancellationToken).source'></a>
+
+`source` [DiGi\.User\.Enums\.AssistantSettingSource](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantsettingsource 'DiGi\.User\.Enums\.AssistantSettingSource')
+
+Who the value is for\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ResetAssistantSettingAsync(string,DiGi.User.Enums.AssistantSettingSource,string,string,int,System.Threading.CancellationToken).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The email of the account; empty only for the value for everybody\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ResetAssistantSettingAsync(string,DiGi.User.Enums.AssistantSettingSource,string,string,int,System.Threading.CancellationToken).reason'></a>
+
+`reason` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The operator's note about the change, or null\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ResetAssistantSettingAsync(string,DiGi.User.Enums.AssistantSettingSource,string,string,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ResetAssistantSettingAsync(string,DiGi.User.Enums.AssistantSettingSource,string,string,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statements\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.User\.Enums\.AssistantSettingChange](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantsettingchange 'DiGi\.User\.Enums\.AssistantSettingChange')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+[DiGi\.User\.Enums\.AssistantSettingChange\.Done](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantsettingchange.done 'DiGi\.User\.Enums\.AssistantSettingChange\.Done'), or why nothing was reset\.
+
 <a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.RevokeUserAccessTokenAsync(Npgsql.NpgsqlConnection,string,System.Guid,int,System.Threading.CancellationToken)'></a>
 
 ## UserPostgreSQLConverter\.RevokeUserAccessTokenAsync\(NpgsqlConnection, string, Guid, int, CancellationToken\) Method
@@ -2093,6 +2539,130 @@ The token that cancels the statement\.
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 True when an existing account was changed; otherwise, false\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetAssistantSettingAsync(Npgsql.NpgsqlConnection,string,DiGi.User.Enums.AssistantSettingSource,string,long,string,int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.SetAssistantSettingAsync\(NpgsqlConnection, string, AssistantSettingSource, string, long, string, int, CancellationToken\) Method
+
+Asynchronously stores one value of one assistant setting key at one level: the value for everybody, the operator's value for one account, or the account's own value\.
+
+A value outside the range of the key is refused with [DiGi\.User\.Enums\.AssistantSettingChange\.OutOfRange](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantsettingchange.outofrange 'DiGi\.User\.Enums\.AssistantSettingChange\.OutOfRange'), and the range itself is in the list in code, so the caller can name it in the refusal. The account's own value is refused with [DiGi\.User\.Enums\.AssistantSettingChange\.AboveAllowed](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantsettingchange.aboveallowed 'DiGi\.User\.Enums\.AssistantSettingChange\.AboveAllowed') when it would be looser than the allowed one (the operator's value for this account, else the one for everybody, else the default); an equal value is kept as typed, and a stricter one never loses what it was typed as. The row is written in one insert-or-add, keeping the value before this change in `previous_value`.
+
+Every change is logged with the key, the source, the account id, the old and the new value and the time (24 §7 rule 6). Writing the value that is already stored changes nothing and leaves no log line.
+
+```csharp
+public static System.Threading.Tasks.Task<DiGi.User.Enums.AssistantSettingChange> SetAssistantSettingAsync(Npgsql.NpgsqlConnection? npgsqlConnection, string? key, DiGi.User.Enums.AssistantSettingSource source, string? email, long value, string? reason, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetAssistantSettingAsync(Npgsql.NpgsqlConnection,string,DiGi.User.Enums.AssistantSettingSource,string,long,string,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The open connection\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetAssistantSettingAsync(Npgsql.NpgsqlConnection,string,DiGi.User.Enums.AssistantSettingSource,string,long,string,int,System.Threading.CancellationToken).key'></a>
+
+`key` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The key, from the list in code\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetAssistantSettingAsync(Npgsql.NpgsqlConnection,string,DiGi.User.Enums.AssistantSettingSource,string,long,string,int,System.Threading.CancellationToken).source'></a>
+
+`source` [DiGi\.User\.Enums\.AssistantSettingSource](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantsettingsource 'DiGi\.User\.Enums\.AssistantSettingSource')
+
+Who the value is for: [DiGi\.User\.Enums\.AssistantSettingSource\.Platform](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantsettingsource.platform 'DiGi\.User\.Enums\.AssistantSettingSource\.Platform') for everybody without an account, [DiGi\.User\.Enums\.AssistantSettingSource\.Account](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantsettingsource.account 'DiGi\.User\.Enums\.AssistantSettingSource\.Account') or [DiGi\.User\.Enums\.AssistantSettingSource\.User](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantsettingsource.user 'DiGi\.User\.Enums\.AssistantSettingSource\.User') for one account\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetAssistantSettingAsync(Npgsql.NpgsqlConnection,string,DiGi.User.Enums.AssistantSettingSource,string,long,string,int,System.Threading.CancellationToken).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The email of the account; empty only for the value for everybody\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetAssistantSettingAsync(Npgsql.NpgsqlConnection,string,DiGi.User.Enums.AssistantSettingSource,string,long,string,int,System.Threading.CancellationToken).value'></a>
+
+`value` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The value to store, inside the range of the key\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetAssistantSettingAsync(Npgsql.NpgsqlConnection,string,DiGi.User.Enums.AssistantSettingSource,string,long,string,int,System.Threading.CancellationToken).reason'></a>
+
+`reason` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The operator's note about the change, or null; stored with the row and logged with the line\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetAssistantSettingAsync(Npgsql.NpgsqlConnection,string,DiGi.User.Enums.AssistantSettingSource,string,long,string,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetAssistantSettingAsync(Npgsql.NpgsqlConnection,string,DiGi.User.Enums.AssistantSettingSource,string,long,string,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statements\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.User\.Enums\.AssistantSettingChange](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantsettingchange 'DiGi\.User\.Enums\.AssistantSettingChange')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+[DiGi\.User\.Enums\.AssistantSettingChange\.Done](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantsettingchange.done 'DiGi\.User\.Enums\.AssistantSettingChange\.Done'), or why nothing was stored\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetAssistantSettingAsync(string,DiGi.User.Enums.AssistantSettingSource,string,long,string,int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.SetAssistantSettingAsync\(string, AssistantSettingSource, string, long, string, int, CancellationToken\) Method
+
+Asynchronously stores one value of one assistant setting key at one level, automatically managing the connection\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.User.Enums.AssistantSettingChange> SetAssistantSettingAsync(string? key, DiGi.User.Enums.AssistantSettingSource source, string? email, long value, string? reason, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetAssistantSettingAsync(string,DiGi.User.Enums.AssistantSettingSource,string,long,string,int,System.Threading.CancellationToken).key'></a>
+
+`key` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The key, from the list in code\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetAssistantSettingAsync(string,DiGi.User.Enums.AssistantSettingSource,string,long,string,int,System.Threading.CancellationToken).source'></a>
+
+`source` [DiGi\.User\.Enums\.AssistantSettingSource](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantsettingsource 'DiGi\.User\.Enums\.AssistantSettingSource')
+
+Who the value is for\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetAssistantSettingAsync(string,DiGi.User.Enums.AssistantSettingSource,string,long,string,int,System.Threading.CancellationToken).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The email of the account; empty only for the value for everybody\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetAssistantSettingAsync(string,DiGi.User.Enums.AssistantSettingSource,string,long,string,int,System.Threading.CancellationToken).value'></a>
+
+`value` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The value to store, inside the range of the key\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetAssistantSettingAsync(string,DiGi.User.Enums.AssistantSettingSource,string,long,string,int,System.Threading.CancellationToken).reason'></a>
+
+`reason` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The operator's note about the change, or null\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetAssistantSettingAsync(string,DiGi.User.Enums.AssistantSettingSource,string,long,string,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetAssistantSettingAsync(string,DiGi.User.Enums.AssistantSettingSource,string,long,string,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statements\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.User\.Enums\.AssistantSettingChange](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantsettingchange 'DiGi\.User\.Enums\.AssistantSettingChange')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+[DiGi\.User\.Enums\.AssistantSettingChange\.Done](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantsettingchange.done 'DiGi\.User\.Enums\.AssistantSettingChange\.Done'), or why nothing was stored\.
 
 <a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetSharedDataWriterAsync(Npgsql.NpgsqlConnection,string,bool,int,System.Threading.CancellationToken)'></a>
 

@@ -16,6 +16,78 @@ public static class Create
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Create
 ### Methods
 
+<a name='DiGi.User.PostgreSQL.Create.TableAsync_AssistantSetting(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken)'></a>
+
+## Create\.TableAsync\_AssistantSetting\(this NpgsqlConnection, int, CancellationToken\) Method
+
+Creates the assistant setting table \([AssistantSetting](DiGi.User.PostgreSQL.Constants.md#DiGi.User.PostgreSQL.Constants.TableName.AssistantSetting 'DiGi\.User\.PostgreSQL\.Constants\.TableName\.AssistantSetting')\) when it does not exist, after the users table it references\.
+
+One row is one value of one assistant setting key at one level, with the same columns as the settings table of DiGi.Node: `source` ([DiGi\.User\.Enums\.AssistantSettingSource](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantsettingsource 'DiGi\.User\.Enums\.AssistantSettingSource')) says who the value is for, `user_id` is the account (NULL only for the value for everybody), `value` and `previous_value` hold the new and the value before this change, `effective_at` is when the change starts (now, for the assistant limits), and `reason` is the operator's note. Deleting the user deletes its rows.
+
+The unique key is `UNIQUE NULLS NOT DISTINCT (key, source, user_id)`, so one level holds at most one value per key and the value for everybody (user_id NULL) matches itself on an insert-or-add. No row means no value at that level; a reset deletes the row.
+
+```csharp
+public static System.Threading.Tasks.Task<bool> TableAsync_AssistantSetting(this Npgsql.NpgsqlConnection? npgsqlConnection, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Create.TableAsync_AssistantSetting(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The open connection\.
+
+<a name='DiGi.User.PostgreSQL.Create.TableAsync_AssistantSetting(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of the command\.
+
+<a name='DiGi.User.PostgreSQL.Create.TableAsync_AssistantSetting(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statement\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+True when the table exists afterwards; false when the connection is null\.
+
+<a name='DiGi.User.PostgreSQL.Create.TableAsync_AssistantUsage(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken)'></a>
+
+## Create\.TableAsync\_AssistantUsage\(this NpgsqlConnection, int, CancellationToken\) Method
+
+Creates the assistant usage table \([AssistantUsage](DiGi.User.PostgreSQL.Constants.md#DiGi.User.PostgreSQL.Constants.TableName.AssistantUsage 'DiGi\.User\.PostgreSQL\.Constants\.TableName\.AssistantUsage')\) when it does not exist, after the users table it references\.
+
+One row is one account's assistant usage of one kind of model on one day, in UTC: own models and the operator's models are counted in separate rows (`own_model`), so a limit on one kind is not spent by the other. The primary key `(user_id, day, own_model)` makes the daily add an insert-or-add against a known row, so two adds at the same moment are both counted. Deleting the user deletes the rows. Rows older than [RetentionDays](DiGi.User.PostgreSQL.Constants.md#DiGi.User.PostgreSQL.Constants.AssistantUsage.RetentionDays 'DiGi\.User\.PostgreSQL\.Constants\.AssistantUsage\.RetentionDays') days are removed by the add path; the column set is the one the documentation fixes (D116). Every statement is idempotent.
+
+```csharp
+public static System.Threading.Tasks.Task<bool> TableAsync_AssistantUsage(this Npgsql.NpgsqlConnection? npgsqlConnection, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Create.TableAsync_AssistantUsage(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The open connection\.
+
+<a name='DiGi.User.PostgreSQL.Create.TableAsync_AssistantUsage(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of the command\.
+
+<a name='DiGi.User.PostgreSQL.Create.TableAsync_AssistantUsage(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statement\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+True when the table exists afterwards; false when the connection is null\.
+
 <a name='DiGi.User.PostgreSQL.Create.TableAsync_User(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken)'></a>
 
 ## Create\.TableAsync\_User\(this NpgsqlConnection, int, CancellationToken\) Method
