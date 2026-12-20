@@ -16,6 +16,21 @@ public static class FileName
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → FileName
 ### Fields
 
+<a name='DiGi.User.PostgreSQL.Constants.FileName.CommonPasswords'></a>
+
+## FileName\.CommonPasswords Field
+
+The filename of the local list of common passwords a new password is refused when it appears in
+\(21 §5 point 7\)\. One password per line, compared without regard to case; the file ships beside the
+assembly, so a deployment without it refuses every new password rather than quietly skipping the rule\.
+
+```csharp
+public const string CommonPasswords = "CommonPasswords.txt";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.User.PostgreSQL.Constants.FileName.PostgreSQL_Main'></a>
 
 ## FileName\.PostgreSQL\_Main Field
@@ -93,6 +108,34 @@ This value applies to credentials being created. Verification uses the iteration
 
 ```csharp
 public const int Iterations = 210000;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.User.PostgreSQL.Constants.Password.MaximumLength'></a>
+
+## Password\.MaximumLength Field
+
+The most characters a new password may have \(21 §5 point 7\)\. The bound keeps a submitted value
+from costing the derivation an unbounded stretch\.
+
+```csharp
+public const int MaximumLength = 128;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.User.PostgreSQL.Constants.Password.MinimumLength'></a>
+
+## Password\.MinimumLength Field
+
+The fewest characters a new password may have \(21 §5 point 7\)\. No composition rule is applied:
+length, the address and the common\-password list are the whole rule\.
+
+```csharp
+public const int MinimumLength = 12;
 ```
 
 #### Field Value

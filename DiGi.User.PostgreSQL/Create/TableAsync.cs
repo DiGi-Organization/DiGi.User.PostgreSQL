@@ -22,6 +22,11 @@ namespace DiGi.User.PostgreSQL
         /// is added to an existing table do its owner-level accounts start with every model, so an owner who switches it off later stays off.</para>
         /// <para><c>shared_data_writer</c> (<c>boolean NOT NULL DEFAULT false</c>) is off for every account. Only when the column
         /// is added to an existing table do its owner-level accounts start on, so an owner the operator switches off later stays off.</para>
+        /// <para><c>sessions_valid_from</c> (<c>timestamptz NULL</c>) is the single point that ends sessions: a token issued before
+        /// it is refused. It starts as NULL for every account, existing ones included, and NULL means no session is ended - so a
+        /// database that gains the column keeps the sessions it already has. It is moved to the moment of a password change by
+        /// <see cref="Classes.UserPostgreSQLConverter.ChangePasswordAsync(Npgsql.NpgsqlConnection?, DiGi.User.Classes.UserCredential?, bool, int, System.Threading.CancellationToken)"/>,
+        /// which is what makes an older session refused after a restart: the value is read from the row, never from memory.</para>
         /// </summary>
         /// <param name="npgsqlConnection">The <see cref="NpgsqlConnection"/> instance used to execute the command.</param>
         /// <param name="commandTimeout">The timeout in seconds for the execution of the command.</param>
@@ -48,6 +53,7 @@ namespace DiGi.User.PostgreSQL
                     password_iterations INTEGER,
                     assistant_access SMALLINT NOT NULL DEFAULT {(int)User.Enums.AssistantAccess.Off},
                     shared_data_writer BOOLEAN NOT NULL DEFAULT false,
+                    sessions_valid_from timestamptz,
                     object JSONB,
                     created_at timestamptz DEFAULT now(),
                     updated_at timestamptz DEFAULT now()
@@ -59,6 +65,9 @@ namespace DiGi.User.PostgreSQL
                 ALTER TABLE {Constants.TableName.User} ADD COLUMN IF NOT EXISTS password_hash TEXT;
                 ALTER TABLE {Constants.TableName.User} ADD COLUMN IF NOT EXISTS password_salt TEXT;
                 ALTER TABLE {Constants.TableName.User} ADD COLUMN IF NOT EXISTS password_iterations INTEGER;
+                -- Nullable and deliberately backfilled with nothing: an existing account that gains the column
+                -- keeps every session it has, because NULL means no session is ended.
+                ALTER TABLE {Constants.TableName.User} ADD COLUMN IF NOT EXISTS sessions_valid_from timestamptz;
 
                 -- Once only, when the column is added: the owner keeps every model.
                 DO $$

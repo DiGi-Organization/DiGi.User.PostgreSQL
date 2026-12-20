@@ -54,6 +54,109 @@ public static string TableName { get; }
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 ### Methods
 
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ChangePasswordAsync(DiGi.User.Classes.UserCredential,bool,int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.ChangePasswordAsync\(UserCredential, bool, int, CancellationToken\) Method
+
+Stores a new password for an existing account, automatically managing the connection, and in the same
+transaction moves `sessions_valid_from` and ends the account's personal access tokens unless they are
+asked to be kept\. See [ChangePasswordAsync\(NpgsqlConnection, UserCredential, bool, int, CancellationToken\)](DiGi.User.PostgreSQL.Classes.md#DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ChangePasswordAsync(Npgsql.NpgsqlConnection,DiGi.User.Classes.UserCredential,bool,int,System.Threading.CancellationToken) 'DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter\.ChangePasswordAsync\(Npgsql\.NpgsqlConnection, DiGi\.User\.Classes\.UserCredential, bool, int, System\.Threading\.CancellationToken\)')
+for what the three do together and what a failure leaves behind\.
+
+```csharp
+public System.Threading.Tasks.Task<bool> ChangePasswordAsync(DiGi.User.Classes.UserCredential? userCredential, bool endAccessTokens, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ChangePasswordAsync(DiGi.User.Classes.UserCredential,bool,int,System.Threading.CancellationToken).userCredential'></a>
+
+`userCredential` [DiGi\.User\.Classes\.UserCredential](https://learn.microsoft.com/en-us/dotnet/api/digi.user.classes.usercredential 'DiGi\.User\.Classes\.UserCredential')
+
+The new credential of an existing account; its email names the account\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ChangePasswordAsync(DiGi.User.Classes.UserCredential,bool,int,System.Threading.CancellationToken).endAccessTokens'></a>
+
+`endAccessTokens` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+True to end the account's personal access tokens with the password; false to keep them\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ChangePasswordAsync(DiGi.User.Classes.UserCredential,bool,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ChangePasswordAsync(DiGi.User.Classes.UserCredential,bool,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statement\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+True when the password was stored; false when an input or the account is missing, or there is no connection \- in which case nothing was changed\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ChangePasswordAsync(Npgsql.NpgsqlConnection,DiGi.User.Classes.UserCredential,bool,int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.ChangePasswordAsync\(NpgsqlConnection, UserCredential, bool, int, CancellationToken\) Method
+
+Stores a new password for an existing account and, in the same transaction, moves
+`sessions_valid_from` to this moment and ends the account's personal access tokens \- the three things
+setting a password does \(21 §5 point 6\)\. Built on [SetUserCredentialAsync\(NpgsqlConnection, UserCredential, int, CancellationToken\)](DiGi.User.PostgreSQL.Classes.md#DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserCredentialAsync(Npgsql.NpgsqlConnection,DiGi.User.Classes.UserCredential,int,System.Threading.CancellationToken) 'DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter\.SetUserCredentialAsync\(Npgsql\.NpgsqlConnection, DiGi\.User\.Classes\.UserCredential, int, System\.Threading\.CancellationToken\)'):
+the same validation, the same create\-then\-act opening and the same three credential columns, extended with
+the moment and the tokens so that one commit carries all of it\.
+
+The three are one transaction: if any part fails, nothing of it is left behind - the password, the
+            moment and the tokens stay exactly as they were, and the failure is logged and rethrown so the caller can
+            say what did not happen. A caller that rolls back because the account does not exist answers false without
+            an exception, as the write it is built on does.
+
+Ending the tokens is the default; the caller keeps them only by asking for it (21 §5 point 6). The
+            tokens are the rows of `user_access_tokens` of this account, marked revoked - the same mark a single
+            revoke by id puts on one of them.
+
+The value is written to the row, never kept in memory, so a session issued before this moment is
+            refused after a restart as well as during a run.
+
+```csharp
+public static System.Threading.Tasks.Task<bool> ChangePasswordAsync(Npgsql.NpgsqlConnection? npgsqlConnection, DiGi.User.Classes.UserCredential? userCredential, bool endAccessTokens, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ChangePasswordAsync(Npgsql.NpgsqlConnection,DiGi.User.Classes.UserCredential,bool,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The open connection\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ChangePasswordAsync(Npgsql.NpgsqlConnection,DiGi.User.Classes.UserCredential,bool,int,System.Threading.CancellationToken).userCredential'></a>
+
+`userCredential` [DiGi\.User\.Classes\.UserCredential](https://learn.microsoft.com/en-us/dotnet/api/digi.user.classes.usercredential 'DiGi\.User\.Classes\.UserCredential')
+
+The new credential of an existing account; its email names the account\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ChangePasswordAsync(Npgsql.NpgsqlConnection,DiGi.User.Classes.UserCredential,bool,int,System.Threading.CancellationToken).endAccessTokens'></a>
+
+`endAccessTokens` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+True to end the account's personal access tokens with the password; false to keep them\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ChangePasswordAsync(Npgsql.NpgsqlConnection,DiGi.User.Classes.UserCredential,bool,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ChangePasswordAsync(Npgsql.NpgsqlConnection,DiGi.User.Classes.UserCredential,bool,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statement\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+True when the password was stored; false when an input or the account is missing \- in which case nothing was changed\.
+
 <a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ClearAsync(int,System.Threading.CancellationToken)'></a>
 
 ## UserPostgreSQLConverter\.ClearAsync\(int, CancellationToken\) Method
@@ -483,6 +586,88 @@ The token that cancels the statement\.
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Collections\.Generic\.KeyValuePair&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.keyvaluepair-2 'System\.Collections\.Generic\.KeyValuePair\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.keyvaluepair-2 'System\.Collections\.Generic\.KeyValuePair\`2')[DiGi\.User\.Enums\.AssistantAccess](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantaccess 'DiGi\.User\.Enums\.AssistantAccess')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.keyvaluepair-2 'System\.Collections\.Generic\.KeyValuePair\`2')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The emails with their access, or null when the connection is null\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetSessionsValidFromAsync(Npgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.GetSessionsValidFromAsync\(NpgsqlConnection, string, int, CancellationToken\) Method
+
+Asynchronously reads when the sessions of an account became valid, by e\-mail: a token issued before this
+moment is refused\. It is the only reading of the column this repository does \- the hosts feed it into the
+seam of DiGi\.WebAPI\#7, which does the comparison and decides what a refusal means\.
+
+NULL, a missing account and a value nobody knows each answer [null](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/null 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/keywords/null'), and null means
+            <b>no session is ended</b>: an account that never had a password change keeps every session it has. That is
+            the meaning the design gives an account without a value (21 §5 point 6), so the answer is never invented here.
+
+A database error propagates rather than being read as null. Null says "no session is ended", and a
+            caller that cannot reach the row must not be handed that as an answer - it is the caller's to refuse while
+            the database is unreachable, which is the opposite direction from the fail-closed reads of the write routes.
+
+```csharp
+public static System.Threading.Tasks.Task<System.Nullable<System.DateTimeOffset>> GetSessionsValidFromAsync(Npgsql.NpgsqlConnection? npgsqlConnection, string? email, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetSessionsValidFromAsync(Npgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The open connection; its users table has to be migrated \([CreateTableAsync\(int, CancellationToken\)](DiGi.User.PostgreSQL.Classes.md#DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.CreateTableAsync(int,System.Threading.CancellationToken) 'DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter\.CreateTableAsync\(int, System\.Threading\.CancellationToken\)')\)\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetSessionsValidFromAsync(Npgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The email of the account\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetSessionsValidFromAsync(Npgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetSessionsValidFromAsync(Npgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statement\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The moment the account's sessions became valid, in UTC; or [null](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/null 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/keywords/null') when no moment ends them\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetSessionsValidFromAsync(string,int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.GetSessionsValidFromAsync\(string, int, CancellationToken\) Method
+
+Asynchronously reads when the sessions of an account became valid, by e\-mail, automatically managing the connection\.
+
+```csharp
+public System.Threading.Tasks.Task<System.Nullable<System.DateTimeOffset>> GetSessionsValidFromAsync(string? email, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetSessionsValidFromAsync(string,int,System.Threading.CancellationToken).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The email of the account\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetSessionsValidFromAsync(string,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetSessionsValidFromAsync(string,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statement\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The moment the account's sessions became valid, in UTC; or [null](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/null 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/keywords/null') when no moment ends them, there is no connection, or the account does not exist\. A database error propagates\.
 
 <a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetSharedDataWriterAsync(int,int,System.Threading.CancellationToken)'></a>
 

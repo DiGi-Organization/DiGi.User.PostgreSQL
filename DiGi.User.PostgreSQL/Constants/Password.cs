@@ -22,5 +22,17 @@ namespace DiGi.User.PostgreSQL.Constants
         /// The length in bytes of the derived key stored as the password hash.
         /// </summary>
         public const int HashSize = 32;
+
+        /// <summary>
+        /// The fewest characters a new password may have (21 §5 point 7). No composition rule is applied:
+        /// length, the address and the common-password list are the whole rule.
+        /// </summary>
+        public const int MinimumLength = 12;
+
+        /// <summary>
+        /// The most characters a new password may have (21 §5 point 7). The bound keeps a submitted value
+        /// from costing the derivation an unbounded stretch.
+        /// </summary>
+        public const int MaximumLength = 128;
     }
 }

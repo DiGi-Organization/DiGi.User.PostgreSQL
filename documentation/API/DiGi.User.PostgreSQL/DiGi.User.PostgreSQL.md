@@ -37,6 +37,12 @@ The `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` statements are the migration for 
 `shared_data_writer` (`boolean NOT NULL DEFAULT false`) is off for every account. Only when the column
             is added to an existing table do its owner-level accounts start on, so an owner the operator switches off later stays off.
 
+`sessions_valid_from` (`timestamptz NULL`) is the single point that ends sessions: a token issued before
+            it is refused. It starts as NULL for every account, existing ones included, and NULL means no session is ended - so a
+            database that gains the column keeps the sessions it already has. It is moved to the moment of a password change by
+            [ChangePasswordAsync\(NpgsqlConnection, UserCredential, bool, int, CancellationToken\)](DiGi.User.PostgreSQL.Classes.md#DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.ChangePasswordAsync(Npgsql.NpgsqlConnection,DiGi.User.Classes.UserCredential,bool,int,System.Threading.CancellationToken) 'DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter\.ChangePasswordAsync\(Npgsql\.NpgsqlConnection, DiGi\.User\.Classes\.UserCredential, bool, int, System\.Threading\.CancellationToken\)'),
+            which is what makes an older session refused after a restart: the value is read from the row, never from memory.
+
 ```csharp
 public static System.Threading.Tasks.Task<bool> TableAsync_User(this Npgsql.NpgsqlConnection? npgsqlConnection, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
 ```
@@ -198,6 +204,45 @@ public static class Query
 
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Query
 ### Methods
+
+<a name='DiGi.User.PostgreSQL.Query.IsPasswordAcceptable(string,string)'></a>
+
+## Query\.IsPasswordAcceptable\(string, string\) Method
+
+Reports whether a proposed new password may be stored, applying the whole rule of 21 §5 point 7 in one
+place so the API and the tray refuse exactly the same passwords: at least
+[MinimumLength](DiGi.User.PostgreSQL.Constants.md#DiGi.User.PostgreSQL.Constants.Password.MinimumLength 'DiGi\.User\.PostgreSQL\.Constants\.Password\.MinimumLength') and at most [MaximumLength](DiGi.User.PostgreSQL.Constants.md#DiGi.User.PostgreSQL.Constants.Password.MaximumLength 'DiGi\.User\.PostgreSQL\.Constants\.Password\.MaximumLength')
+characters, no composition rule, refused when it contains the address of the account it is set for, and
+refused when it is in the local list of common passwords\.
+
+Existing passwords are not re-checked: the rule applies to a password being set, never to one already
+            stored, so a password that was fine before this rule existed still signs in (21 §5 point 7).
+
+The list is read from beside the assembly on every call - a password is set rarely, so there is
+            nothing to gain from keeping it in memory, and a deployment that replaces the file is picked up at once.
+            A missing list refuses the password and is logged as an error: the list is part of the rule, and a
+            deployment that lost it must not quietly be running a weaker one.
+
+```csharp
+public static bool IsPasswordAcceptable(string? password, string? email);
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Query.IsPasswordAcceptable(string,string).password'></a>
+
+`password` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The plain text password proposed\. This value can be null\.
+
+<a name='DiGi.User.PostgreSQL.Query.IsPasswordAcceptable(string,string).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The address of the account the password is set for; a password containing it is refused\. This value can be null, in which case that part of the rule cannot be applied\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True when the password may be stored; otherwise, false\.
 
 <a name='DiGi.User.PostgreSQL.Query.IsPasswordValid(thisDiGi.User.Classes.UserCredential,string)'></a>
 
