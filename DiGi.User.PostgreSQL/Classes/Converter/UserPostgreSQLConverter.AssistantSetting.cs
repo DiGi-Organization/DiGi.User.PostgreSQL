@@ -140,6 +140,8 @@ namespace DiGi.User.PostgreSQL.Classes
                 }
 
                 long? ownValue = ownValues.TryGetValue(key, out long own) ? own : null;
+                long? platformStored = platformValues.TryGetValue(key, out long platformStored_Value) ? platformStored_Value : null;
+                long? accountStored = accountValues.TryGetValue(key, out long accountStored_Value) ? accountStored_Value : null;
 
                 long value = allowed;
                 AssistantSettingSource source = allowedSource;
@@ -149,7 +151,7 @@ namespace DiGi.User.PostgreSQL.Classes
                     source = AssistantSettingSource.User;
                 }
 
-                result.Add(new AssistantSettingResult(definition.Key, value, source, allowed, ownValue, definition.DefaultValue, definition.Minimum, definition.Maximum));
+                result.Add(new AssistantSettingResult(definition.Key, value, source, allowed, platformStored, accountStored, ownValue, definition.DefaultValue, definition.Minimum, definition.Maximum));
             }
 
             return result;

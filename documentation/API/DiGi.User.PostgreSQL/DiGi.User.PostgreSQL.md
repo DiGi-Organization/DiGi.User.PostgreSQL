@@ -103,8 +103,7 @@ The `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` statements are the migration for 
             that already exists. A database is migrated only by a path that calls this method, which the converter's write
             operations do; a read against an unmigrated database fails with `42703 column does not exist`.
 
-`assistant_access` ([DiGi\.User\.Enums\.AssistantAccess](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantaccess 'DiGi\.User\.Enums\.AssistantAccess')) is Off for every account. Only when the column
-            is added to an existing table do its owner-level accounts start with every model, so an owner who switches it off later stays off.
+`assistant_access` ([DiGi\.User\.Enums\.AssistantAccess](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantaccess 'DiGi\.User\.Enums\.AssistantAccess')) starts unset ([DiGi\.User\.Enums\.AssistantAccess\.Undefined](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantaccess.undefined 'DiGi\.User\.Enums\.AssistantAccess\.Undefined')) for every account and counts as Off; a value is stored when the operator chooses one in the GIS tray, so the tray can name the accounts still without a value (23 §8). Only when the column is added to an existing table do its owner-level accounts start with every model, so an owner who switches it off later stays off.
 
 `shared_data_writer` (`boolean NOT NULL DEFAULT false`) is off for every account. Only when the column
             is added to an existing table do its owner-level accounts start on, so an owner the operator switches off later stays off.

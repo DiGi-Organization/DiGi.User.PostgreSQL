@@ -732,7 +732,9 @@ The emails with their access, or null when there is no connection data\.
 
 ## UserPostgreSQLConverter\.GetAssistantAccessesAsync\(NpgsqlConnection, int, CancellationToken\) Method
 
-Asynchronously reads the assistant access of every account, ordered by email\.
+Asynchronously reads the assistant access of every account as it is stored, ordered by email\.
+
+An account nobody has chosen a value for yet answers [DiGi\.User\.Enums\.AssistantAccess\.Undefined](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantaccess.undefined 'DiGi\.User\.Enums\.AssistantAccess\.Undefined'), so the tray can name the accounts still without a value; every other value resolves as the deny-by-default reader does, and a value nobody knows reads as [DiGi\.User\.Enums\.AssistantAccess\.Off](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantaccess.off 'DiGi\.User\.Enums\.AssistantAccess\.Off'). What decides an account's access is [GetAssistantAccessAsync\(NpgsqlConnection, string, int, CancellationToken\)](DiGi.User.PostgreSQL.Classes.md#DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetAssistantAccessAsync(Npgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken) 'DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter\.GetAssistantAccessAsync\(Npgsql\.NpgsqlConnection, string, int, System\.Threading\.CancellationToken\)'), where Undefined counts as Off.
 
 ```csharp
 public static System.Threading.Tasks.Task<System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string,DiGi.User.Enums.AssistantAccess>>?> GetAssistantAccessesAsync(Npgsql.NpgsqlConnection? npgsqlConnection, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
@@ -759,7 +761,7 @@ The token that cancels the statement\.
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Collections\.Generic\.KeyValuePair&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.keyvaluepair-2 'System\.Collections\.Generic\.KeyValuePair\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.keyvaluepair-2 'System\.Collections\.Generic\.KeyValuePair\`2')[DiGi\.User\.Enums\.AssistantAccess](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantaccess 'DiGi\.User\.Enums\.AssistantAccess')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.keyvaluepair-2 'System\.Collections\.Generic\.KeyValuePair\`2')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-The emails with their access, or null when the connection is null\.
+The emails with their stored access, or null when the connection is null\.
 
 <a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetAssistantSettingsAsync(Npgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken)'></a>
 

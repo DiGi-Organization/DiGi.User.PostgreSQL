@@ -18,8 +18,7 @@ namespace DiGi.User.PostgreSQL
         /// table predates the credential and level columns: <c>CREATE TABLE IF NOT EXISTS</c> alone does nothing to a table
         /// that already exists. A database is migrated only by a path that calls this method, which the converter's write
         /// operations do; a read against an unmigrated database fails with <c>42703 column does not exist</c>.</para>
-        /// <para><c>assistant_access</c> (<see cref="DiGi.User.Enums.AssistantAccess"/>) is Off for every account. Only when the column
-        /// is added to an existing table do its owner-level accounts start with every model, so an owner who switches it off later stays off.</para>
+        /// <para><c>assistant_access</c> (<see cref="DiGi.User.Enums.AssistantAccess"/>) starts unset (<see cref="DiGi.User.Enums.AssistantAccess.Undefined"/>) for every account and counts as Off; a value is stored when the operator chooses one in the GIS tray, so the tray can name the accounts still without a value (23 §8). Only when the column is added to an existing table do its owner-level accounts start with every model, so an owner who switches it off later stays off.</para>
         /// <para><c>shared_data_writer</c> (<c>boolean NOT NULL DEFAULT false</c>) is off for every account. Only when the column
         /// is added to an existing table do its owner-level accounts start on, so an owner the operator switches off later stays off.</para>
         /// <para><c>sessions_valid_from</c> (<c>timestamptz NULL</c>) is the single point that ends sessions: a token issued before
@@ -51,7 +50,7 @@ namespace DiGi.User.PostgreSQL
                     password_hash TEXT,
                     password_salt TEXT,
                     password_iterations INTEGER,
-                    assistant_access SMALLINT NOT NULL DEFAULT {(int)User.Enums.AssistantAccess.Off},
+                    assistant_access SMALLINT NOT NULL DEFAULT {(int)User.Enums.AssistantAccess.Undefined},
                     shared_data_writer BOOLEAN NOT NULL DEFAULT false,
                     sessions_valid_from timestamptz,
                     object JSONB,
@@ -73,10 +72,15 @@ namespace DiGi.User.PostgreSQL
                 DO $$
                 BEGIN
                     IF NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = '{Constants.TableName.User}'::regclass AND attname = 'assistant_access' AND NOT attisdropped) THEN
-                        ALTER TABLE {Constants.TableName.User} ADD COLUMN IF NOT EXISTS assistant_access SMALLINT NOT NULL DEFAULT {(int)User.Enums.AssistantAccess.Off};
+                        ALTER TABLE {Constants.TableName.User} ADD COLUMN IF NOT EXISTS assistant_access SMALLINT NOT NULL DEFAULT {(int)User.Enums.AssistantAccess.Undefined};
                         UPDATE {Constants.TableName.User} SET assistant_access = {(int)User.Enums.AssistantAccess.AllModels} WHERE level >= {(int)User.Enums.UserLevel.Owner};
                     END IF;
                 END $$;
+
+                -- Every account nobody has chosen a value for yet stays unset. The statement is idempotent and
+                -- also repairs the default of a database whose column predates it: a column that defaults to Off
+                -- marks every new account as chosen, and no account would ever show as still without a value.
+                ALTER TABLE {Constants.TableName.User} ALTER COLUMN assistant_access SET DEFAULT {(int)User.Enums.AssistantAccess.Undefined};
 
                 -- Once only, when the column is added: the owner's accounts may write shared data.
                 DO $$

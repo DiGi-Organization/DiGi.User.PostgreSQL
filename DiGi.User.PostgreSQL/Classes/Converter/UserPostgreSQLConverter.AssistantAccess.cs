@@ -66,12 +66,13 @@ namespace DiGi.User.PostgreSQL.Classes
         }
 
         /// <summary>
-        /// Asynchronously reads the assistant access of every account, ordered by email.
+        /// Asynchronously reads the assistant access of every account as it is stored, ordered by email.
+        /// <para>An account nobody has chosen a value for yet answers <see cref="AssistantAccess.Undefined"/>, so the tray can name the accounts still without a value; every other value resolves as the deny-by-default reader does, and a value nobody knows reads as <see cref="AssistantAccess.Off"/>. What decides an account's access is <see cref="GetAssistantAccessAsync(NpgsqlConnection?, string?, int, CancellationToken)"/>, where Undefined counts as Off.</para>
         /// </summary>
         /// <param name="npgsqlConnection">The open connection; its users table has to be migrated (<see cref="CreateTableAsync(int, CancellationToken)"/>).</param>
         /// <param name="commandTimeout">The timeout in seconds for each command. A value of 0 disables the timeout.</param>
         /// <param name="cancellationToken">The token that cancels the statement.</param>
-        /// <returns>The emails with their access, or null when the connection is null.</returns>
+        /// <returns>The emails with their stored access, or null when the connection is null.</returns>
         public static async Task<List<KeyValuePair<string, AssistantAccess>>?> GetAssistantAccessesAsync(NpgsqlConnection? npgsqlConnection, int commandTimeout = 30, CancellationToken cancellationToken = default)
         {
             if (npgsqlConnection is null)
@@ -92,7 +93,7 @@ namespace DiGi.User.PostgreSQL.Classes
             while (await npgsqlDataReader.ReadAsync(cancellationToken))
             {
                 int? value = npgsqlDataReader.IsDBNull(1) ? null : npgsqlDataReader.GetInt16(1);
-                result.Add(new KeyValuePair<string, AssistantAccess>(npgsqlDataReader.GetString(0), User.Query.AssistantAccess(value)));
+                result.Add(new KeyValuePair<string, AssistantAccess>(npgsqlDataReader.GetString(0), value is 0 ? AssistantAccess.Undefined : User.Query.AssistantAccess(value)));
             }
 
             return result;
