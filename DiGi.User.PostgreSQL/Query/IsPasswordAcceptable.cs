@@ -13,10 +13,15 @@ namespace DiGi.User.PostgreSQL
         /// refused when it is in the local list of common passwords.
         /// <para>Existing passwords are not re-checked: the rule applies to a password being set, never to one already
         /// stored, so a password that was fine before this rule existed still signs in (21 §5 point 7).</para>
-        /// <para>The list is read from beside the assembly on every call - a password is set rarely, so there is
-        /// nothing to gain from keeping it in memory, and a deployment that replaces the file is picked up at once.
-        /// A missing list refuses the password and is logged as an error: the list is part of the rule, and a
-        /// deployment that lost it must not quietly be running a weaker one.</para>
+        /// <para>The list is packed into this assembly rather than shipped beside it, so every host that sets a
+        /// password reads the same one: a host that references this project by <c>HintPath</c> receives no sidecar
+        /// file at all (<c>Coding - Host Dependencies.md</c> §2), and a list that is absent refuses every password.
+        /// It is read on every call - a password is set rarely, so there is nothing to gain from keeping it in
+        /// memory. The source of the list is <c>files/CommonPasswords.txt</c> in this repository: changing it means
+        /// changing that file and rebuilding, so a change to what counts as a common password goes through a build
+        /// like any other rule.</para>
+        /// <para>A list that cannot be read refuses the password and is logged as an error: the list is part of the
+        /// rule, and a build that lost it must not quietly be running a weaker one.</para>
         /// </summary>
         /// <param name="password">The plain text password proposed. This value can be null.</param>
         /// <param name="email">The address of the account the password is set for; a password containing it is refused. This value can be null, in which case that part of the rule cannot be applied.</param>
@@ -35,24 +40,18 @@ namespace DiGi.User.PostgreSQL
                 return false;
             }
 
-            string? path = null;
-            foreach (string directory in new string[] { AppContext.BaseDirectory, Path.GetDirectoryName(typeof(Query).Assembly.Location) ?? string.Empty })
+            // Read from the assembly itself rather than from a file beside it: a host that references this project
+            // by HintPath receives no sidecar file (Coding - Host Dependencies.md 2), and a list that is not there
+            // refuses every password - so the list ships with the rule it enforces.
+            using Stream? stream = typeof(Query).Assembly.GetManifestResourceStream(Constants.FileName.CommonPasswords);
+            if (stream is null)
             {
-                string candidate = Path.Combine(directory, Constants.FileName.CommonPasswords);
-                if (File.Exists(candidate))
-                {
-                    path = candidate;
-                    break;
-                }
-            }
-
-            if (path is null)
-            {
-                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "The list of common passwords ({FileName}) is not beside the assembly; a new password is refused until the file is deployed", Constants.FileName.CommonPasswords);
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "The list of common passwords ({FileName}) is not packed into the assembly; a new password is refused until it is", Constants.FileName.CommonPasswords);
                 return false;
             }
 
-            foreach (string line in File.ReadLines(path))
+            using StreamReader streamReader = new(stream);
+            foreach (string line in streamReader.ReadToEnd().Split('\n'))
             {
                 if (string.Equals(password, line.Trim(), StringComparison.OrdinalIgnoreCase))
                 {

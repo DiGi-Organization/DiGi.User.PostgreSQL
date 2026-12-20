@@ -218,10 +218,16 @@ refused when it is in the local list of common passwords\.
 Existing passwords are not re-checked: the rule applies to a password being set, never to one already
             stored, so a password that was fine before this rule existed still signs in (21 §5 point 7).
 
-The list is read from beside the assembly on every call - a password is set rarely, so there is
-            nothing to gain from keeping it in memory, and a deployment that replaces the file is picked up at once.
-            A missing list refuses the password and is logged as an error: the list is part of the rule, and a
-            deployment that lost it must not quietly be running a weaker one.
+The list is packed into this assembly rather than shipped beside it, so every host that sets a
+            password reads the same one: a host that references this project by `HintPath` receives no sidecar
+            file at all (`Coding - Host Dependencies.md` §2), and a list that is absent refuses every password.
+            It is read on every call - a password is set rarely, so there is nothing to gain from keeping it in
+            memory. The source of the list is `files/CommonPasswords.txt` in this repository: changing it means
+            changing that file and rebuilding, so a change to what counts as a common password goes through a build
+            like any other rule.
+
+A list that cannot be read refuses the password and is logged as an error: the list is part of the
+            rule, and a build that lost it must not quietly be running a weaker one.
 
 ```csharp
 public static bool IsPasswordAcceptable(string? password, string? email);
