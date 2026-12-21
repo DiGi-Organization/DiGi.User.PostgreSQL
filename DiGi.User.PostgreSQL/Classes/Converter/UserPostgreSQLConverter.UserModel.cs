@@ -421,6 +421,117 @@ namespace DiGi.User.PostgreSQL.Classes
         }
 
         /// <summary>
+        /// Asynchronously writes the status of one connection of an account in one statement: the outcome of its last test, the time it was last used and, when one is given, its key re-encrypted with a newer secret. Nothing else changes - not its name, its service, its model, whether it is the default of the account nor when it was added - and, unlike <c>UpdateUserModelAsync</c>, a new key leaves the stored test result and its time as they were.
+        /// <para>A key is written for a cloud connection only and only when its version is strictly higher than the stored one; a version that is not higher refuses the whole call with <see cref="UserModelChange.KeyVersionNotHigher"/> and changes not one column of it.</para>
+        /// </summary>
+        /// <param name="npgsqlConnection">The open connection.</param>
+        /// <param name="email">The email of the owner; a connection of another account is never matched.</param>
+        /// <param name="id">The identifier of the connection.</param>
+        /// <param name="userModelTestResult">The outcome of a test, or null to keep the stored one; its time of testing is the time of the database.</param>
+        /// <param name="used">The time of the last use, or null to keep the stored one.</param>
+        /// <param name="userModelKey">The key encrypted with a newer secret, or null to keep the stored one.</param>
+        /// <param name="keyHint">The last characters of the new key; ignored without <paramref name="userModelKey"/>.</param>
+        /// <param name="commandTimeout">The timeout in seconds for each command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The token that cancels the statements.</param>
+        /// <returns><see cref="UserModelChange.Done"/>, or why nothing was changed.</returns>
+        public static async Task<UserModelChange> SetUserModelStatusAsync(
+            NpgsqlConnection? npgsqlConnection,
+            string? email,
+            Guid id,
+            UserModelTestResult? userModelTestResult,
+            DateTimeOffset? used,
+            UserModelKey? userModelKey,
+            string? keyHint,
+            int commandTimeout = 30,
+            CancellationToken cancellationToken = default)
+        {
+            if (npgsqlConnection is null || string.IsNullOrWhiteSpace(email) || id == Guid.Empty)
+            {
+                return UserModelChange.Undefined;
+            }
+
+            if (userModelTestResult.HasValue && (userModelTestResult.Value is UserModelTestResult.Undefined || !Enum.IsDefined(userModelTestResult.Value)))
+            {
+                return UserModelChange.Undefined;
+            }
+
+            string commandText = $@"
+                UPDATE {Constants.TableName.UserModel} m
+                SET test_result = CASE WHEN @has_result THEN @test_result ELSE m.test_result END,
+                    tested_at = CASE WHEN @has_result THEN now() ELSE m.tested_at END,
+                    last_used_at = CASE WHEN @has_used THEN @used ELSE m.last_used_at END,
+                    key_encrypted = CASE WHEN @has_key THEN @key_encrypted ELSE m.key_encrypted END,
+                    key_nonce = CASE WHEN @has_key THEN @key_nonce ELSE m.key_nonce END,
+                    key_version = CASE WHEN @has_key THEN @key_version ELSE m.key_version END,
+                    key_hint = CASE WHEN @has_key THEN @key_hint ELSE m.key_hint END
+                FROM {Constants.TableName.User} u
+                WHERE m.id = @id AND u.id = m.user_id AND u.email = @email AND (NOT @has_key OR (m.kind = {(int)UserModelKind.Cloud} AND @key_version > m.key_version));";
+
+            try
+            {
+                await using NpgsqlCommand npgsqlCommand = new(commandText, npgsqlConnection);
+                npgsqlCommand.CommandTimeout = commandTimeout;
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter("id", NpgsqlDbType.Uuid) { Value = id });
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter("email", NpgsqlDbType.Text) { Value = email });
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter("has_result", NpgsqlDbType.Boolean) { Value = userModelTestResult.HasValue });
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter("test_result", NpgsqlDbType.Smallint) { Value = userModelTestResult.HasValue ? (object)(short)userModelTestResult.Value : DBNull.Value });
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter("has_used", NpgsqlDbType.Boolean) { Value = used.HasValue });
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter("used", NpgsqlDbType.TimestampTz) { Value = used.HasValue ? (object)used.Value.ToUniversalTime() : DBNull.Value });
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter("has_key", NpgsqlDbType.Boolean) { Value = userModelKey is not null });
+                AddKeyParameters(npgsqlCommand, userModelKey, keyHint);
+
+                if (await npgsqlCommand.ExecuteNonQueryAsync(cancellationToken) > 0)
+                {
+                    return UserModelChange.Done;
+                }
+
+                // Nothing matched: the connection is not there at all, or the key was not encrypted with a newer secret than the stored one.
+                await using NpgsqlCommand npgsqlCommand_Exists = new($"SELECT EXISTS(SELECT 1 FROM {Constants.TableName.UserModel} m JOIN {Constants.TableName.User} u ON u.id = m.user_id WHERE m.id = @id AND u.email = @email);", npgsqlConnection);
+                npgsqlCommand_Exists.CommandTimeout = commandTimeout;
+                npgsqlCommand_Exists.Parameters.Add(new NpgsqlParameter("id", NpgsqlDbType.Uuid) { Value = id });
+                npgsqlCommand_Exists.Parameters.Add(new NpgsqlParameter("email", NpgsqlDbType.Text) { Value = email });
+
+                return await npgsqlCommand_Exists.ExecuteScalarAsync(cancellationToken) is true ? UserModelChange.KeyVersionNotHigher : UserModelChange.NotFound;
+            }
+            catch (PostgresException postgresException) when (postgresException.SqlState == PostgresErrorCodes.UndefinedTable)
+            {
+                return UserModelChange.NotFound;
+            }
+        }
+
+        /// <summary>
+        /// Asynchronously writes the status of one connection of an account, automatically managing the connection.
+        /// </summary>
+        /// <param name="email">The email of the owner.</param>
+        /// <param name="id">The identifier of the connection.</param>
+        /// <param name="userModelTestResult">The outcome of a test, or null to keep the stored one.</param>
+        /// <param name="used">The time of the last use, or null to keep the stored one.</param>
+        /// <param name="userModelKey">The key encrypted with a newer secret, or null to keep the stored one.</param>
+        /// <param name="keyHint">The last characters of the new key; ignored without <paramref name="userModelKey"/>.</param>
+        /// <param name="commandTimeout">The timeout in seconds for each command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The token that cancels the statements.</param>
+        /// <returns><see cref="UserModelChange.Done"/>, or why nothing was changed.</returns>
+        public async Task<UserModelChange> SetUserModelStatusAsync(
+            string? email,
+            Guid id,
+            UserModelTestResult? userModelTestResult,
+            DateTimeOffset? used,
+            UserModelKey? userModelKey,
+            string? keyHint,
+            int commandTimeout = 30,
+            CancellationToken cancellationToken = default)
+        {
+            await using NpgsqlConnection? npgsqlConnection = DiGi.PostgreSQL.Create.NpgsqlConnection(ConnectionData);
+            if (npgsqlConnection is null)
+            {
+                return UserModelChange.Undefined;
+            }
+
+            await npgsqlConnection.OpenAsync(cancellationToken);
+            return await SetUserModelStatusAsync(npgsqlConnection, email, id, userModelTestResult, used, userModelKey, keyHint, commandTimeout, cancellationToken);
+        }
+
+        /// <summary>
         /// Asynchronously reads the encrypted key of a cloud connection for one use and notes the time of that use.
         /// </summary>
         /// <param name="npgsqlConnection">The open connection.</param>

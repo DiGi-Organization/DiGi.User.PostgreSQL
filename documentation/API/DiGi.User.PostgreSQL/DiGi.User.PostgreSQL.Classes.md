@@ -2927,6 +2927,140 @@ The token that cancels the statements\.
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 True when the connection exists; otherwise, false\.
 
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserModelStatusAsync(Npgsql.NpgsqlConnection,string,System.Guid,System.Nullable_DiGi.User.Enums.UserModelTestResult_,System.Nullable_System.DateTimeOffset_,DiGi.User.Classes.UserModelKey,string,int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.SetUserModelStatusAsync\(NpgsqlConnection, string, Guid, Nullable\<UserModelTestResult\>, Nullable\<DateTimeOffset\>, UserModelKey, string, int, CancellationToken\) Method
+
+Asynchronously writes the status of one connection of an account in one statement: the outcome of its last test, the time it was last used and, when one is given, its key re\-encrypted with a newer secret\. Nothing else changes \- not its name, its service, its model, whether it is the default of the account nor when it was added \- and, unlike `UpdateUserModelAsync`, a new key leaves the stored test result and its time as they were\.
+
+A key is written for a cloud connection only and only when its version is strictly higher than the stored one; a version that is not higher refuses the whole call with [DiGi\.User\.Enums\.UserModelChange\.KeyVersionNotHigher](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.usermodelchange.keyversionnothigher 'DiGi\.User\.Enums\.UserModelChange\.KeyVersionNotHigher') and changes not one column of it.
+
+```csharp
+public static System.Threading.Tasks.Task<DiGi.User.Enums.UserModelChange> SetUserModelStatusAsync(Npgsql.NpgsqlConnection? npgsqlConnection, string? email, System.Guid id, System.Nullable<DiGi.User.Enums.UserModelTestResult> userModelTestResult, System.Nullable<System.DateTimeOffset> used, DiGi.User.Classes.UserModelKey? userModelKey, string? keyHint, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserModelStatusAsync(Npgsql.NpgsqlConnection,string,System.Guid,System.Nullable_DiGi.User.Enums.UserModelTestResult_,System.Nullable_System.DateTimeOffset_,DiGi.User.Classes.UserModelKey,string,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The open connection\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserModelStatusAsync(Npgsql.NpgsqlConnection,string,System.Guid,System.Nullable_DiGi.User.Enums.UserModelTestResult_,System.Nullable_System.DateTimeOffset_,DiGi.User.Classes.UserModelKey,string,int,System.Threading.CancellationToken).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The email of the owner; a connection of another account is never matched\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserModelStatusAsync(Npgsql.NpgsqlConnection,string,System.Guid,System.Nullable_DiGi.User.Enums.UserModelTestResult_,System.Nullable_System.DateTimeOffset_,DiGi.User.Classes.UserModelKey,string,int,System.Threading.CancellationToken).id'></a>
+
+`id` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The identifier of the connection\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserModelStatusAsync(Npgsql.NpgsqlConnection,string,System.Guid,System.Nullable_DiGi.User.Enums.UserModelTestResult_,System.Nullable_System.DateTimeOffset_,DiGi.User.Classes.UserModelKey,string,int,System.Threading.CancellationToken).userModelTestResult'></a>
+
+`userModelTestResult` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[DiGi\.User\.Enums\.UserModelTestResult](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.usermodeltestresult 'DiGi\.User\.Enums\.UserModelTestResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The outcome of a test, or null to keep the stored one; its time of testing is the time of the database\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserModelStatusAsync(Npgsql.NpgsqlConnection,string,System.Guid,System.Nullable_DiGi.User.Enums.UserModelTestResult_,System.Nullable_System.DateTimeOffset_,DiGi.User.Classes.UserModelKey,string,int,System.Threading.CancellationToken).used'></a>
+
+`used` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The time of the last use, or null to keep the stored one\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserModelStatusAsync(Npgsql.NpgsqlConnection,string,System.Guid,System.Nullable_DiGi.User.Enums.UserModelTestResult_,System.Nullable_System.DateTimeOffset_,DiGi.User.Classes.UserModelKey,string,int,System.Threading.CancellationToken).userModelKey'></a>
+
+`userModelKey` [DiGi\.User\.Classes\.UserModelKey](https://learn.microsoft.com/en-us/dotnet/api/digi.user.classes.usermodelkey 'DiGi\.User\.Classes\.UserModelKey')
+
+The key encrypted with a newer secret, or null to keep the stored one\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserModelStatusAsync(Npgsql.NpgsqlConnection,string,System.Guid,System.Nullable_DiGi.User.Enums.UserModelTestResult_,System.Nullable_System.DateTimeOffset_,DiGi.User.Classes.UserModelKey,string,int,System.Threading.CancellationToken).keyHint'></a>
+
+`keyHint` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The last characters of the new key; ignored without [userModelKey](DiGi.User.PostgreSQL.Classes.md#DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserModelStatusAsync(Npgsql.NpgsqlConnection,string,System.Guid,System.Nullable_DiGi.User.Enums.UserModelTestResult_,System.Nullable_System.DateTimeOffset_,DiGi.User.Classes.UserModelKey,string,int,System.Threading.CancellationToken).userModelKey 'DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter\.SetUserModelStatusAsync\(Npgsql\.NpgsqlConnection, string, System\.Guid, System\.Nullable\<DiGi\.User\.Enums\.UserModelTestResult\>, System\.Nullable\<System\.DateTimeOffset\>, DiGi\.User\.Classes\.UserModelKey, string, int, System\.Threading\.CancellationToken\)\.userModelKey')\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserModelStatusAsync(Npgsql.NpgsqlConnection,string,System.Guid,System.Nullable_DiGi.User.Enums.UserModelTestResult_,System.Nullable_System.DateTimeOffset_,DiGi.User.Classes.UserModelKey,string,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserModelStatusAsync(Npgsql.NpgsqlConnection,string,System.Guid,System.Nullable_DiGi.User.Enums.UserModelTestResult_,System.Nullable_System.DateTimeOffset_,DiGi.User.Classes.UserModelKey,string,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statements\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.User\.Enums\.UserModelChange](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.usermodelchange 'DiGi\.User\.Enums\.UserModelChange')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+[DiGi\.User\.Enums\.UserModelChange\.Done](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.usermodelchange.done 'DiGi\.User\.Enums\.UserModelChange\.Done'), or why nothing was changed\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserModelStatusAsync(string,System.Guid,System.Nullable_DiGi.User.Enums.UserModelTestResult_,System.Nullable_System.DateTimeOffset_,DiGi.User.Classes.UserModelKey,string,int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.SetUserModelStatusAsync\(string, Guid, Nullable\<UserModelTestResult\>, Nullable\<DateTimeOffset\>, UserModelKey, string, int, CancellationToken\) Method
+
+Asynchronously writes the status of one connection of an account, automatically managing the connection\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.User.Enums.UserModelChange> SetUserModelStatusAsync(string? email, System.Guid id, System.Nullable<DiGi.User.Enums.UserModelTestResult> userModelTestResult, System.Nullable<System.DateTimeOffset> used, DiGi.User.Classes.UserModelKey? userModelKey, string? keyHint, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserModelStatusAsync(string,System.Guid,System.Nullable_DiGi.User.Enums.UserModelTestResult_,System.Nullable_System.DateTimeOffset_,DiGi.User.Classes.UserModelKey,string,int,System.Threading.CancellationToken).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The email of the owner\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserModelStatusAsync(string,System.Guid,System.Nullable_DiGi.User.Enums.UserModelTestResult_,System.Nullable_System.DateTimeOffset_,DiGi.User.Classes.UserModelKey,string,int,System.Threading.CancellationToken).id'></a>
+
+`id` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The identifier of the connection\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserModelStatusAsync(string,System.Guid,System.Nullable_DiGi.User.Enums.UserModelTestResult_,System.Nullable_System.DateTimeOffset_,DiGi.User.Classes.UserModelKey,string,int,System.Threading.CancellationToken).userModelTestResult'></a>
+
+`userModelTestResult` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[DiGi\.User\.Enums\.UserModelTestResult](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.usermodeltestresult 'DiGi\.User\.Enums\.UserModelTestResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The outcome of a test, or null to keep the stored one\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserModelStatusAsync(string,System.Guid,System.Nullable_DiGi.User.Enums.UserModelTestResult_,System.Nullable_System.DateTimeOffset_,DiGi.User.Classes.UserModelKey,string,int,System.Threading.CancellationToken).used'></a>
+
+`used` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The time of the last use, or null to keep the stored one\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserModelStatusAsync(string,System.Guid,System.Nullable_DiGi.User.Enums.UserModelTestResult_,System.Nullable_System.DateTimeOffset_,DiGi.User.Classes.UserModelKey,string,int,System.Threading.CancellationToken).userModelKey'></a>
+
+`userModelKey` [DiGi\.User\.Classes\.UserModelKey](https://learn.microsoft.com/en-us/dotnet/api/digi.user.classes.usermodelkey 'DiGi\.User\.Classes\.UserModelKey')
+
+The key encrypted with a newer secret, or null to keep the stored one\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserModelStatusAsync(string,System.Guid,System.Nullable_DiGi.User.Enums.UserModelTestResult_,System.Nullable_System.DateTimeOffset_,DiGi.User.Classes.UserModelKey,string,int,System.Threading.CancellationToken).keyHint'></a>
+
+`keyHint` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The last characters of the new key; ignored without [userModelKey](DiGi.User.PostgreSQL.Classes.md#DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserModelStatusAsync(string,System.Guid,System.Nullable_DiGi.User.Enums.UserModelTestResult_,System.Nullable_System.DateTimeOffset_,DiGi.User.Classes.UserModelKey,string,int,System.Threading.CancellationToken).userModelKey 'DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter\.SetUserModelStatusAsync\(string, System\.Guid, System\.Nullable\<DiGi\.User\.Enums\.UserModelTestResult\>, System\.Nullable\<System\.DateTimeOffset\>, DiGi\.User\.Classes\.UserModelKey, string, int, System\.Threading\.CancellationToken\)\.userModelKey')\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserModelStatusAsync(string,System.Guid,System.Nullable_DiGi.User.Enums.UserModelTestResult_,System.Nullable_System.DateTimeOffset_,DiGi.User.Classes.UserModelKey,string,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserModelStatusAsync(string,System.Guid,System.Nullable_DiGi.User.Enums.UserModelTestResult_,System.Nullable_System.DateTimeOffset_,DiGi.User.Classes.UserModelKey,string,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statements\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.User\.Enums\.UserModelChange](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.usermodelchange 'DiGi\.User\.Enums\.UserModelChange')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+[DiGi\.User\.Enums\.UserModelChange\.Done](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.usermodelchange.done 'DiGi\.User\.Enums\.UserModelChange\.Done'), or why nothing was changed\.
+
 <a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.SetUserModelTestResultAsync(Npgsql.NpgsqlConnection,string,System.Guid,DiGi.User.Enums.UserModelTestResult,int,System.Threading.CancellationToken)'></a>
 
 ## UserPostgreSQLConverter\.SetUserModelTestResultAsync\(NpgsqlConnection, string, Guid, UserModelTestResult, int, CancellationToken\) Method
