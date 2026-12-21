@@ -245,12 +245,14 @@ The plain text password to derive the credential from\.
 [DiGi\.User\.Classes\.UserCredential](https://learn.microsoft.com/en-us/dotnet/api/digi.user.classes.usercredential 'DiGi\.User\.Classes\.UserCredential')  
 The derived [UserCredential\(string, string\)](DiGi.User.PostgreSQL.md#DiGi.User.PostgreSQL.Create.UserCredential(string,string) 'DiGi\.User\.PostgreSQL\.Create\.UserCredential\(string, string\)'), or null when the email or the password is blank\.
 
-<a name='DiGi.User.PostgreSQL.Create.UserPostgreSQLConverterManager()'></a>
+<a name='DiGi.User.PostgreSQL.Create.UserPostgreSQLConverterManager(string)'></a>
 
-## Create\.UserPostgreSQLConverterManager\(\) Method
+## Create\.UserPostgreSQLConverterManager\(string\) Method
 
-Creates a [UserPostgreSQLConverterManager\(\)](DiGi.User.PostgreSQL.md#DiGi.User.PostgreSQL.Create.UserPostgreSQLConverterManager() 'DiGi\.User\.PostgreSQL\.Create\.UserPostgreSQLConverterManager\(\)') with all PostgreSQL converters registered\.
-Reads the connection configuration from the `PostgreSQL_Main` file in the executing assembly's directory\.
+Creates a [UserPostgreSQLConverterManager\(string\)](DiGi.User.PostgreSQL.md#DiGi.User.PostgreSQL.Create.UserPostgreSQLConverterManager(string) 'DiGi\.User\.PostgreSQL\.Create\.UserPostgreSQLConverterManager\(string\)') with all PostgreSQL converters registered\.
+Reads the connection configuration from the `PostgreSQL_Main` file in [directory](DiGi.User.PostgreSQL.md#DiGi.User.PostgreSQL.Create.UserPostgreSQLConverterManager(string).directory 'DiGi\.User\.PostgreSQL\.Create\.UserPostgreSQLConverterManager\(string\)\.directory'), or in the directory of this assembly when none is given\.
+
+A WebAPI extension passes its own folder. The service host loads every extension into one load context, so this shared assembly is loaded once, from the first extension folder that ships it - which need not be the folder that holds the configuration (DiGi-Organization/DiGi.User.WebAPI#12).
 
 IMPORTANT: Every converter consumed by a User WebAPI controller MUST be registered here.
 The WebAPI `InitializeAsync` reads converters from the returned manager and adds them to the DI container.
@@ -258,12 +260,19 @@ A missing registration causes the controller's converter dependency to be [null]
 resulting in a 500 Internal Server Error at runtime.
 
 ```csharp
-public static DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverterManager? UserPostgreSQLConverterManager();
+public static DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverterManager? UserPostgreSQLConverterManager(string? directory=null);
 ```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Create.UserPostgreSQLConverterManager(string).directory'></a>
+
+`directory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The directory that holds the configuration file; null uses the directory of this assembly\.
 
 #### Returns
 [UserPostgreSQLConverterManager](DiGi.User.PostgreSQL.Classes.md#DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverterManager 'DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverterManager')  
-A configured [UserPostgreSQLConverterManager\(\)](DiGi.User.PostgreSQL.md#DiGi.User.PostgreSQL.Create.UserPostgreSQLConverterManager() 'DiGi\.User\.PostgreSQL\.Create\.UserPostgreSQLConverterManager\(\)') if successful; otherwise, null\.
+A configured [UserPostgreSQLConverterManager\(string\)](DiGi.User.PostgreSQL.md#DiGi.User.PostgreSQL.Create.UserPostgreSQLConverterManager(string) 'DiGi\.User\.PostgreSQL\.Create\.UserPostgreSQLConverterManager\(string\)') if successful \- with no converter when the directory holds no usable configuration; null when the directory does not exist\.
 
 <a name='DiGi.User.PostgreSQL.Query'></a>
 
