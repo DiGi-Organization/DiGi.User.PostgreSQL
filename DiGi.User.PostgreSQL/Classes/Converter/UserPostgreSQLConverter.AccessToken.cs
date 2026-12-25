@@ -2,6 +2,7 @@ using Npgsql;
 using NpgsqlTypes;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -268,6 +269,79 @@ namespace DiGi.User.PostgreSQL.Classes
 
             await npgsqlConnection.OpenAsync(cancellationToken);
             return await GetUserAccessTokenEmailAsync(npgsqlConnection, tokenHash, scope, commandTimeout, cancellationToken);
+        }
+
+        /// <summary>
+        /// Asynchronously resolves the hash of a presented personal access token to the email of its owner and the description of the token, for any of the accepted scopes.
+        /// <para>Only an active token answers - not revoked, not expired, issued for exactly one of these scopes - and only while its owner still exists. Everything else, a missing table included, answers null.</para>
+        /// </summary>
+        /// <param name="npgsqlConnection">The open connection.</param>
+        /// <param name="tokenHash">The SHA-256 hash of the presented secret, as lowercase hex.</param>
+        /// <param name="scopes">The scopes the calling route accepts.</param>
+        /// <param name="commandTimeout">The timeout in seconds for each command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The token that cancels the statement.</param>
+        /// <returns>The owner's email and the token description, or null.</returns>
+        public static async Task<(string Email, UserAccessToken UserAccessToken)?> GetUserAccessTokenOwnerAsync(NpgsqlConnection? npgsqlConnection, string? tokenHash, IReadOnlyCollection<string>? scopes, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            if (npgsqlConnection is null || string.IsNullOrWhiteSpace(tokenHash) || scopes is null || scopes.Count == 0)
+            {
+                return null;
+            }
+
+            string commandText = $@"
+                SELECT t.email, t.id, t.name, t.scope, t.created_at, t.expires_at, t.revoked_at
+                FROM {Constants.TableName.UserAccessToken} t
+                JOIN {Constants.TableName.User} u ON u.email = t.email
+                WHERE t.token_hash = @token_hash AND t.scope = ANY(@scopes) AND t.revoked_at IS NULL AND t.expires_at > now()
+                LIMIT 1;";
+
+            try
+            {
+                await using NpgsqlCommand npgsqlCommand = new(commandText, npgsqlConnection);
+                npgsqlCommand.CommandTimeout = commandTimeout;
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter("token_hash", NpgsqlDbType.Text) { Value = tokenHash });
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter("scopes", NpgsqlDbType.Array | NpgsqlDbType.Text) { Value = scopes.ToArray() });
+
+                await using NpgsqlDataReader npgsqlDataReader = await npgsqlCommand.ExecuteReaderAsync(cancellationToken);
+                if (!await npgsqlDataReader.ReadAsync(cancellationToken) || npgsqlDataReader.IsDBNull(0))
+                {
+                    return null;
+                }
+
+                UserAccessToken userAccessToken = new(
+                    npgsqlDataReader.GetGuid(1),
+                    npgsqlDataReader.IsDBNull(2) ? null : npgsqlDataReader.GetString(2),
+                    npgsqlDataReader.GetString(3),
+                    npgsqlDataReader.GetFieldValue<DateTimeOffset>(4),
+                    npgsqlDataReader.GetFieldValue<DateTimeOffset>(5),
+                    npgsqlDataReader.IsDBNull(6) ? null : npgsqlDataReader.GetFieldValue<DateTimeOffset>(6));
+
+                return (npgsqlDataReader.GetString(0), userAccessToken);
+            }
+            catch (PostgresException postgresException) when (postgresException.SqlState == PostgresErrorCodes.UndefinedTable)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Asynchronously resolves the hash of a presented personal access token to the email of its owner and the description of the token, for any of the accepted scopes, automatically managing the connection.
+        /// </summary>
+        /// <param name="tokenHash">The SHA-256 hash of the presented secret, as lowercase hex.</param>
+        /// <param name="scopes">The scopes the calling route accepts.</param>
+        /// <param name="commandTimeout">The timeout in seconds for each command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The token that cancels the statement.</param>
+        /// <returns>The owner's email and the token description, or null.</returns>
+        public async Task<(string Email, UserAccessToken UserAccessToken)?> GetUserAccessTokenOwnerAsync(string? tokenHash, IReadOnlyCollection<string>? scopes, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            await using NpgsqlConnection? npgsqlConnection = DiGi.PostgreSQL.Create.NpgsqlConnection(ConnectionData);
+            if (npgsqlConnection is null)
+            {
+                return null;
+            }
+
+            await npgsqlConnection.OpenAsync(cancellationToken);
+            return await GetUserAccessTokenOwnerAsync(npgsqlConnection, tokenHash, scopes, commandTimeout, cancellationToken);
         }
     }
 }

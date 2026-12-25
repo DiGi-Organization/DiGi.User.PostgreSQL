@@ -1412,6 +1412,92 @@ The token that cancels the statement\.
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The owner's email, or null\.
 
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetUserAccessTokenOwnerAsync(Npgsql.NpgsqlConnection,string,System.Collections.Generic.IReadOnlyCollection_string_,int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.GetUserAccessTokenOwnerAsync\(NpgsqlConnection, string, IReadOnlyCollection\<string\>, int, CancellationToken\) Method
+
+Asynchronously resolves the hash of a presented personal access token to the email of its owner and the description of the token, for any of the accepted scopes\.
+
+Only an active token answers - not revoked, not expired, issued for exactly one of these scopes - and only while its owner still exists. Everything else, a missing table included, answers null.
+
+```csharp
+public static System.Threading.Tasks.Task<System.Nullable<(string Email,DiGi.User.Classes.UserAccessToken UserAccessToken)>> GetUserAccessTokenOwnerAsync(Npgsql.NpgsqlConnection? npgsqlConnection, string? tokenHash, System.Collections.Generic.IReadOnlyCollection<string>? scopes, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetUserAccessTokenOwnerAsync(Npgsql.NpgsqlConnection,string,System.Collections.Generic.IReadOnlyCollection_string_,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The open connection\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetUserAccessTokenOwnerAsync(Npgsql.NpgsqlConnection,string,System.Collections.Generic.IReadOnlyCollection_string_,int,System.Threading.CancellationToken).tokenHash'></a>
+
+`tokenHash` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The SHA\-256 hash of the presented secret, as lowercase hex\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetUserAccessTokenOwnerAsync(Npgsql.NpgsqlConnection,string,System.Collections.Generic.IReadOnlyCollection_string_,int,System.Threading.CancellationToken).scopes'></a>
+
+`scopes` [System\.Collections\.Generic\.IReadOnlyCollection&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlycollection-1 'System\.Collections\.Generic\.IReadOnlyCollection\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlycollection-1 'System\.Collections\.Generic\.IReadOnlyCollection\`1')
+
+The scopes the calling route accepts\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetUserAccessTokenOwnerAsync(Npgsql.NpgsqlConnection,string,System.Collections.Generic.IReadOnlyCollection_string_,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetUserAccessTokenOwnerAsync(Npgsql.NpgsqlConnection,string,System.Collections.Generic.IReadOnlyCollection_string_,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statement\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[DiGi\.User\.Classes\.UserAccessToken](https://learn.microsoft.com/en-us/dotnet/api/digi.user.classes.useraccesstoken 'DiGi\.User\.Classes\.UserAccessToken')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The owner's email and the token description, or null\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetUserAccessTokenOwnerAsync(string,System.Collections.Generic.IReadOnlyCollection_string_,int,System.Threading.CancellationToken)'></a>
+
+## UserPostgreSQLConverter\.GetUserAccessTokenOwnerAsync\(string, IReadOnlyCollection\<string\>, int, CancellationToken\) Method
+
+Asynchronously resolves the hash of a presented personal access token to the email of its owner and the description of the token, for any of the accepted scopes, automatically managing the connection\.
+
+```csharp
+public System.Threading.Tasks.Task<System.Nullable<(string Email,DiGi.User.Classes.UserAccessToken UserAccessToken)>> GetUserAccessTokenOwnerAsync(string? tokenHash, System.Collections.Generic.IReadOnlyCollection<string>? scopes, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetUserAccessTokenOwnerAsync(string,System.Collections.Generic.IReadOnlyCollection_string_,int,System.Threading.CancellationToken).tokenHash'></a>
+
+`tokenHash` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The SHA\-256 hash of the presented secret, as lowercase hex\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetUserAccessTokenOwnerAsync(string,System.Collections.Generic.IReadOnlyCollection_string_,int,System.Threading.CancellationToken).scopes'></a>
+
+`scopes` [System\.Collections\.Generic\.IReadOnlyCollection&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlycollection-1 'System\.Collections\.Generic\.IReadOnlyCollection\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlycollection-1 'System\.Collections\.Generic\.IReadOnlyCollection\`1')
+
+The scopes the calling route accepts\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetUserAccessTokenOwnerAsync(string,System.Collections.Generic.IReadOnlyCollection_string_,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetUserAccessTokenOwnerAsync(string,System.Collections.Generic.IReadOnlyCollection_string_,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the statement\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[DiGi\.User\.Classes\.UserAccessToken](https://learn.microsoft.com/en-us/dotnet/api/digi.user.classes.useraccesstoken 'DiGi\.User\.Classes\.UserAccessToken')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The owner's email and the token description, or null\.
+
 <a name='DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter.GetUserAccessTokensAsync(Npgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken)'></a>
 
 ## UserPostgreSQLConverter\.GetUserAccessTokensAsync\(NpgsqlConnection, string, int, CancellationToken\) Method
