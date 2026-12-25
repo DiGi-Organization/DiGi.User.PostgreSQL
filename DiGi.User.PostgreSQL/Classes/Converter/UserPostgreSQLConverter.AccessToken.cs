@@ -343,5 +343,81 @@ namespace DiGi.User.PostgreSQL.Classes
             await npgsqlConnection.OpenAsync(cancellationToken);
             return await GetUserAccessTokenOwnerAsync(npgsqlConnection, tokenHash, scopes, commandTimeout, cancellationToken);
         }
+
+        /// <summary>
+        /// Gets the active personal access tokens of the given scopes with the accounts that own them: not revoked and not expired.
+        /// The hash of a token is never read.
+        /// </summary>
+        /// <param name="npgsqlConnection">The open connection.</param>
+        /// <param name="scopes">The scopes.</param>
+        /// <param name="userId">The account, or null for every account.</param>
+        /// <param name="commandTimeout">The command timeout in seconds.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>The tokens, newest first; empty when there is none; null without a connection or a scope.</returns>
+        public static async Task<List<(int UserId, string Email, UserAccessToken UserAccessToken)>?> GetUserAccessTokensByScopesAsync(NpgsqlConnection? npgsqlConnection, IReadOnlyCollection<string>? scopes, int? userId = null, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            if (npgsqlConnection is null || scopes is null || scopes.Count == 0)
+            {
+                return null;
+            }
+
+            string commandText = $@"
+                SELECT u.id, t.email, t.id, t.name, t.scope, t.created_at, t.expires_at, t.revoked_at
+                FROM {Constants.TableName.UserAccessToken} t
+                JOIN {Constants.TableName.User} u ON u.email = t.email
+                WHERE t.scope = ANY(@scopes) AND t.revoked_at IS NULL AND t.expires_at > now()
+                    {(userId is null ? string.Empty : "AND u.id = @user_id")}
+                ORDER BY t.created_at DESC, t.id;";
+
+            List<(int UserId, string Email, UserAccessToken UserAccessToken)> result = [];
+            try
+            {
+                await using NpgsqlCommand npgsqlCommand = new(commandText, npgsqlConnection);
+                npgsqlCommand.CommandTimeout = commandTimeout;
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter("scopes", NpgsqlDbType.Array | NpgsqlDbType.Text) { Value = scopes.ToArray() });
+                if (userId is not null)
+                {
+                    npgsqlCommand.Parameters.Add(new NpgsqlParameter("user_id", NpgsqlDbType.Integer) { Value = userId.Value });
+                }
+
+                await using NpgsqlDataReader npgsqlDataReader = await npgsqlCommand.ExecuteReaderAsync(cancellationToken);
+                while (await npgsqlDataReader.ReadAsync(cancellationToken))
+                {
+                    result.Add((npgsqlDataReader.GetInt32(0), npgsqlDataReader.GetString(1), new UserAccessToken(
+                        npgsqlDataReader.GetGuid(2),
+                        npgsqlDataReader.IsDBNull(3) ? null : npgsqlDataReader.GetString(3),
+                        npgsqlDataReader.GetString(4),
+                        npgsqlDataReader.GetFieldValue<DateTimeOffset>(5),
+                        npgsqlDataReader.GetFieldValue<DateTimeOffset>(6),
+                        npgsqlDataReader.IsDBNull(7) ? null : npgsqlDataReader.GetFieldValue<DateTimeOffset>(7))));
+                }
+            }
+            catch (PostgresException postgresException) when (postgresException.SqlState == PostgresErrorCodes.UndefinedTable)
+            {
+                return [];
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Gets the active personal access tokens of the given scopes with the accounts that own them, over a connection of its own.
+        /// </summary>
+        /// <param name="scopes">The scopes.</param>
+        /// <param name="userId">The account, or null for every account.</param>
+        /// <param name="commandTimeout">The command timeout in seconds.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>The tokens, newest first; empty when there is none; null without a connection or a scope.</returns>
+        public async Task<List<(int UserId, string Email, UserAccessToken UserAccessToken)>?> GetUserAccessTokensByScopesAsync(IReadOnlyCollection<string>? scopes, int? userId = null, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            await using NpgsqlConnection? npgsqlConnection = DiGi.PostgreSQL.Create.NpgsqlConnection(ConnectionData);
+            if (npgsqlConnection is null)
+            {
+                return null;
+            }
+
+            await npgsqlConnection.OpenAsync(cancellationToken);
+            return await GetUserAccessTokensByScopesAsync(npgsqlConnection, scopes, userId, commandTimeout, cancellationToken);
+        }
     }
 }
